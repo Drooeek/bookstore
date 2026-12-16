@@ -95,6 +95,7 @@ Bookstore-2025/
 │   │   └── Utils.cpp
 │   ├── main.cpp
 │   └── server.cpp
+├── data/
 ├── frontend/
 ├── tests/
 ├── docs/
