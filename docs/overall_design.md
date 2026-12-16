@@ -188,15 +188,15 @@ Bookstore-2025/
 ## 5 数据库设计
 
 
-| 文件名 | 用途 | 底层组件 | Key |
+| 文件名 | 用途 | 底层组件 | Key->Value |
 | --- | --- | --- | --- |
 | `users.dat` | 全部账户信息 | `RecordArray<Account>` | 无 |
-| `users.idx` | 账户 `userid` 索引 | `UnrolledMap<KeyUserID, long long>` | `[userid]` |
+| `users.idx` | 账户 `userid` 索引 | `UnrolledMap<KeyUserID, long long>` | `[userid]`->`offset` |
 | `books.dat` | 全部图书信息 | `RecordArray<Book>` | 无 |
-| `isbn.idx` | 图书 `ISBN` 索引 | `UnrolledMap<KeyISBN, long long>` | `[ISBN]` |
-| `name.idx` | 图书 `name` 索引 | `UnrolledMap<KeyName, long long>` | `[name]`+`[ISBN]` |
-| `author.idx` | 图书 `author` 索引 | `UnrolledMap<KeyAuthor, long long>` | `[author]`+`[ISBN]` |
-| `keyword.idx` | 图书 `keyword` 索引 | `UnrolledMap<KeyKeyword, long long>` | `[keyword]`+`[ISBN]` |
+| `books.idx` | 图书 `ISBN` 索引 | `UnrolledMap<KeyISBN, long long>` | `[ISBN]`->`offset` |
+| `name.idx` | 图书 `name` 索引 | `UnrolledMap<KeyName, long long>` | `[name]`->`[ISBN]` |
+| `author.idx` | 图书 `author` 索引 | `UnrolledMap<KeyAuthor, long long>` | `[author]`->`[ISBN]` |
+| `keyword.idx` | 图书 `keyword` 索引 | `UnrolledMap<KeyKeyword, long long>` | `[keyword]`->`[ISBN]` |
 | `finance.log` | 财务流水记录 | `RecordArray<FinanceRecord>` | 无 |
 | `operation.log` | 操作日志记录 | `RecordArray<OperationLog>` | 无 |
 | `operation.idx` | 操作 `userid` 索引 | `UnrolledMap<KeyUserID, long long>` | `[userid]` |
@@ -292,19 +292,16 @@ struct KeyISBN {
 
 struct KeyName {
     char name[61];
-    char isbn[21];
     bool operator<(const KeyName &o) const;
 };
 
 struct KeyAuthor {
     char author[61];
-    char isbn[21];
     bool operator<(const KeyAuthor &o) const;
 };
 
 struct KeyKeyword {
     char keyword[61];
-    char isbn[21];
     bool operator<(const KeyKeyword &o) const;
 };
 
@@ -461,9 +458,10 @@ private:
 public:
     bool findByISBN(const char *isbn, Book &out);
 
-    bool traverseByName(const char *name, std::function<void(const Book &)> callback);
-    bool traverseByAuthor(const char *author, std::function<void(const Book &)> callback);
-    bool traverseByKeyword(const char *keyword, std::function<void(const Book &)> callback);
+    bool findByName(const char *name, std::vector<Book> &out);
+    bool findByAuthor(const char *author, std::vector<Book> &out);
+    bool findByKeyword(const char *name, std::vector<Book> &out);
+
     bool traverseAllBook(std::function<void(const Book &)> callback);
 
     bool add(const Book &book);
@@ -479,11 +477,11 @@ private:
 
 public:
     void appendFinance(const FinanceRecord &record);
-    void appendOperation(const OperationRecord &record);
-
     bool traverseLastFinance(long long count, std::function<void(const FinanceRecord &)> callback);
+    bool traverseAllFinance(std::function<void(const FinanceRecord &)> callback);
     bool getFinanceReport(long long &total_income, long long &total_expense);
 
+    void appendOperation(const OperationRecord &record);
     bool traverseAllOperation(std::function<void(const OperationRecord &)> callback);
     bool traverseUserOperation(const char *userid, std::function<void(const OperationRecord &)> callback);
 
