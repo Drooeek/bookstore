@@ -8,7 +8,7 @@
 template<class Key, class Value>
 class UnrolledMap {
 private:
-    static constexpr long long BLOCK_CAPACITY = 1024;
+    static constexpr long long BLOCK_CAPACITY = 512;
     static constexpr long long NULL_BLOCK = -1;
     static constexpr long long MERGE_LIMIT = BLOCK_CAPACITY * 5 / 6;
 
@@ -18,18 +18,19 @@ private:
     };
 
     struct Block {
-        long long next_block_offset;
+        long long next_offset;
         long long count;
         Entry entries[BLOCK_CAPACITY];
     };
 
     struct Meta {
-        long long head_block_offset;
-        long long file_end_offset;
-        long long free_block_offset;
+        long long head_offset;
+        long long end_offset;
+        long long free_head_offset;
     };
-    
+
     // ---------------- 比较辅助 ----------------
+
     static bool keyLess(const Key& a, const Key& b) {
         return a < b;
     }
@@ -56,7 +57,6 @@ private:
         return keyEqual(a.key, b.key) && valueEqual(a.value, b.value);
     }
 
-
 private:
     std::string filename_;
     mutable std::fstream file_;
@@ -75,10 +75,10 @@ private:
 
         file_.seekg(0, std::ios::end);
         long long file_size = file_.tellg();
-        if (file_size < static_cast<long long>(sizeof(Meta))) {
-            meta_.head_block_offset = NULL_BLOCK;
-            meta_.file_end_offset = static_cast<long long>(sizeof(Meta));
-            meta_.free_block_offset = NULL_BLOCK;
+        if (file_size < sizeof(Meta)) {
+            meta_.head_offset = NULL_BLOCK;
+            meta_.end_offset = sizeof(Meta);
+            meta_.free_head_offset = NULL_BLOCK;
             saveMeta();
         }
     }
@@ -97,100 +97,91 @@ private:
 
     // ---------------- 块读写 ----------------
 
-    void readBlock(long long block_offset, Block& block) const {
+    void readBlock(long long target_offset, Block& in) const {
         file_.clear();
-        file_.seekg(block_offset, std::ios::beg);
-        file_.read(reinterpret_cast<char*>(&block), sizeof(Block));
+        file_.seekg(target_offset, std::ios::beg);
+        file_.read(reinterpret_cast<char*>(&in), sizeof(Block));
     }
 
-    void writeBlock(long long block_offset, const Block& block) {
+    void writeBlock(long long target_offset, const Block& out) {
         file_.clear();
-        file_.seekp(block_offset, std::ios::beg);
-        file_.write(reinterpret_cast<const char*>(&block), sizeof(Block));
+        file_.seekp(target_offset, std::ios::beg);
+        file_.write(reinterpret_cast<const char*>(&out), sizeof(Block));
     }
 
     // ---------------- 块分配与回收 ----------------
 
-    long long allocateBlock() {
-        if (meta_.free_block_offset != NULL_BLOCK) {
-            long long recycled_offset = meta_.free_block_offset;
-            Block block;
-            readBlock(recycled_offset, block);
-            meta_.free_block_offset = block.next_block_offset;
+    long long allocateBlock(const Block& target_block) {
+        if (meta_.free_head_offset != NULL_BLOCK) {
+            long long recycled_offset = meta_.free_head_offset;
+            Block recycled;
+            readBlock(recycled_offset, recycled);
+            meta_.free_head_offset = recycled.next_offset;
 
-            block.next_block_offset = NULL_BLOCK;
-            block.count = 0;
-            writeBlock(recycled_offset, block);
+            writeBlock(recycled_offset, target_block);
             return recycled_offset;
         }
 
-        long long new_offset = meta_.file_end_offset;
-        meta_.file_end_offset += static_cast<long long>(sizeof(Block));
+        long long new_offset = meta_.end_offset;
+        meta_.end_offset += sizeof(Block);
 
-        Block block;
-        block.next_block_offset = NULL_BLOCK;
-        block.count = 0;
-        writeBlock(new_offset, block);
+        writeBlock(new_offset, target_block);
         return new_offset;
     }
 
-    void freeBlock(long long block_offset) {
-        if (block_offset == NULL_BLOCK) return;
+    void freeBlock(long long target_offset) {
+        if (target_offset == NULL_BLOCK) return;
 
-        Block block;
-        readBlock(block_offset, block);
-        block.next_block_offset = meta_.free_block_offset;
-        block.count = 0;
-        writeBlock(block_offset, block);
+        Block target_block;
+        readBlock(target_offset, target_block);
+        target_block.next_offset = meta_.free_head_offset;
+        target_block.count = 0;
+        writeBlock(target_offset, target_block);
 
-        meta_.free_block_offset = block_offset;
+        meta_.free_head_offset = target_offset;
     }
 
     // ---------------- 裂块与合块 ----------------
 
-    void splitBlock(long long block_offset) {
-        Block block;
-        readBlock(block_offset, block);
-        if (block.count < BLOCK_CAPACITY) return;
+    void splitBlock(long long target_offset) {
+        Block cur_block;
+        readBlock(target_offset, cur_block);
+        if (cur_block.count < BLOCK_CAPACITY) return;
 
-        long long new_block_offset = allocateBlock();
         Block new_block;
-        readBlock(new_block_offset, new_block);
-
-        long long mid = block.count / 2;
-        long long right_count = block.count - mid;
+        long long mid = cur_block.count / 2;
+        long long right_count = cur_block.count - mid;
 
         for (long long i = 0; i < right_count; ++i) {
-            new_block.entries[i] = block.entries[mid + i];
+            new_block.entries[i] = cur_block.entries[mid + i];
         }
         new_block.count = right_count;
-        new_block.next_block_offset = block.next_block_offset;
+        new_block.next_offset = cur_block.next_offset;
 
-        block.count = mid;
-        block.next_block_offset = new_block_offset;
+        cur_block.count = mid;
+        cur_block.next_offset = allocateBlock(new_block);
 
-        writeBlock(block_offset, block);
-        writeBlock(new_block_offset, new_block);
+        writeBlock(target_offset, cur_block);
     }
 
-    void mergeBlock(long long block_offset) {
-        if (block_offset == NULL_BLOCK) return;
+    void mergeBlock(long long target_offset) {
+        if (target_offset == NULL_BLOCK) return;
 
-        Block block;
-        readBlock(block_offset, block);
-        long long next_offset = block.next_block_offset;
+        Block cur_block;
+        readBlock(target_offset, cur_block);
+        long long next_offset = cur_block.next_offset;
         if (next_offset == NULL_BLOCK) return;
 
         Block next_block;
         readBlock(next_offset, next_block);
 
-        if (block.count + next_block.count <= MERGE_LIMIT) {
+        if (cur_block.count + next_block.count <= MERGE_LIMIT) {
             for (long long i = 0; i < next_block.count; ++i) {
-                block.entries[block.count + i] = next_block.entries[i];
+                cur_block.entries[cur_block.count + i] = next_block.entries[i];
             }
-            block.count += next_block.count;
-            block.next_block_offset = next_block.next_block_offset;
-            writeBlock(block_offset, block);
+            cur_block.count += next_block.count;
+            cur_block.next_offset = next_block.next_offset;
+            writeBlock(target_offset, cur_block);
             freeBlock(next_offset);
         }
     }
@@ -213,22 +204,18 @@ public:
     bool insert(const Key& key, const Value& value) {
         Entry target{key, value};
 
-        // 空 map
-        if (meta_.head_block_offset == NULL_BLOCK) {
-            long long new_offset = allocateBlock();
+        if (meta_.head_offset == NULL_BLOCK) {
             Block block;
-            readBlock(new_offset, block);
             block.entries[0] = target;
             block.count = 1;
-            block.next_block_offset = NULL_BLOCK;
-            writeBlock(new_offset, block);
+            block.next_offset = NULL_BLOCK;
 
-            meta_.head_block_offset = new_offset;
+            meta_.head_offset = allocateBlock(block);
             return true;
         }
 
         long long prev_offset = NULL_BLOCK;
-        long long cur_offset = meta_.head_block_offset;
+        long long cur_offset = meta_.head_offset;
 
         while (cur_offset != NULL_BLOCK) {
             Block block;
@@ -242,7 +229,6 @@ public:
                     else hi = mid;
                 }
 
-                // 键值对已存在
                 if (entryEqual(block.entries[lo], target)) {
                     return false;
                 }
@@ -261,10 +247,9 @@ public:
             }
 
             prev_offset = cur_offset;
-            cur_offset = block.next_block_offset;
+            cur_offset = block.next_offset;
         }
 
-        // 插入键值对 > 所有已存在键值对
         Block last_block;
         readBlock(prev_offset, last_block);
         last_block.entries[last_block.count++] = target;
@@ -277,11 +262,11 @@ public:
     }
 
     bool erase(const Key& key, const Value& value) {
-        if (meta_.head_block_offset == NULL_BLOCK) return false;
+        if (meta_.head_offset == NULL_BLOCK) return false;
 
         Entry target{key, value};
         long long prev_offset = NULL_BLOCK;
-        long long cur_offset = meta_.head_block_offset;
+        long long cur_offset = meta_.head_offset;
 
         while (cur_offset != NULL_BLOCK) {
             Block block;
@@ -302,13 +287,13 @@ public:
                     block.count--;
 
                     if (block.count == 0) {
-                        long long next_offset = block.next_block_offset;
+                        long long next_offset = block.next_offset;
                         if (prev_offset == NULL_BLOCK) {
-                            meta_.head_block_offset = next_offset;
+                            meta_.head_offset = next_offset;
                         } else {
-                        Block prev_block;
+                            Block prev_block;
                             readBlock(prev_offset, prev_block);
-                            prev_block.next_block_offset = next_offset;
+                            prev_block.next_offset = next_offset;
                             writeBlock(prev_offset, prev_block);
                         }
                         freeBlock(cur_offset);
@@ -324,24 +309,24 @@ public:
             }
 
             prev_offset = cur_offset;
-            cur_offset = block.next_block_offset;
+            cur_offset = block.next_offset;
         }
         return false;
     }
 
     bool find(const Key& key, std::vector<Value>& value) const {
         value.clear();
-        if (meta_.head_block_offset == NULL_BLOCK) return false;
+        if (meta_.head_offset == NULL_BLOCK) return false;
 
         bool found = false;
-        long long cur_offset = meta_.head_block_offset;
+        long long cur_offset = meta_.head_offset;
 
         while (cur_offset != NULL_BLOCK) {
             Block block;
             readBlock(cur_offset, block);
 
             if (block.count == 0) {
-                cur_offset = block.next_block_offset;
+                cur_offset = block.next_offset;
                 continue;
             }
 
@@ -367,7 +352,7 @@ public:
                 }
             }
 
-            cur_offset = block.next_block_offset;
+            cur_offset = block.next_offset;
         }
         return found;
     }
