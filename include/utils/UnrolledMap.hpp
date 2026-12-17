@@ -25,7 +25,6 @@ private:
 
     struct Meta {
         long long head_offset;
-        long long end_offset;
         long long free_head_offset;
     };
 
@@ -61,6 +60,7 @@ private:
     std::string filename_;
     mutable std::fstream file_;
     Meta meta_;
+    long long end_offset_;
 
     // ---------------- 初始化与元数据 ----------------
 
@@ -77,9 +77,11 @@ private:
         long long file_size = file_.tellg();
         if (file_size < sizeof(Meta)) {
             meta_.head_offset = NULL_BLOCK;
-            meta_.end_offset = sizeof(Meta);
             meta_.free_head_offset = NULL_BLOCK;
+            end_offset_ = sizeof(Meta);
             saveMeta();
+        } else {
+            end_offset_ = file_size;
         }
     }
 
@@ -122,8 +124,8 @@ private:
             return recycled_offset;
         }
 
-        long long new_offset = meta_.end_offset;
-        meta_.end_offset += sizeof(Block);
+        long long new_offset = end_offset_;
+        end_offset_ += sizeof(Block);
 
         writeBlock(new_offset, target_block);
         return new_offset;
