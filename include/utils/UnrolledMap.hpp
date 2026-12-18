@@ -9,9 +9,9 @@ template<class Key, class Value>
 class UnrolledMap {
 private:
     // === 容量与合并阈值 ===
-    static constexpr long long BLOCK_CAPACITY = 512;
+    static constexpr long long BLOCK_CAPACITY = 128;
     static constexpr long long NULL_BLOCK = -1;
-    static constexpr long long MERGE_LIMIT = BLOCK_CAPACITY * 5 / 6;
+    static constexpr long long MERGE_LIMIT = BLOCK_CAPACITY * 3 / 4;
 
     // === 有序元素 ===
     struct Entry {

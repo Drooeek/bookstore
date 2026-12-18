@@ -414,22 +414,18 @@ template<class T, long long info_len = 2>
 class RecordArray {
 public:
     explicit RecordArray(const std::string& file_name);
-    void clear();
-    bool get_info(long long index, long long& i);
-    bool update_info(long long index, long long i);
-
-    long long append(const T& t);
+    long long put(const T& t);
     bool update(const long long index, const T& t);
     bool get(const long long index, T& t);
-
-    long long size() const;
+    void erase(long long block_index);
+    void clear();
 }
 
 // ========== UnrolledMap ==========
 template<class Key, class Value>
 class UnrolledMap {
 public:
-    explicit UnrolledMap(const std::string& filename = "unrolled_map.db");
+    explicit UnrolledMap(const std::string& filename);
     bool insert(const Key& key, const Value& value);
     bool erase(const Key& key, const Value& value);
     bool find(const Key& key, std::vector<Value>& value) const;
