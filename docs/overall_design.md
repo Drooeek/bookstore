@@ -191,15 +191,15 @@ Bookstore-2025/
 | 文件名 | 用途 | 底层组件 | Key->Value |
 | --- | --- | --- | --- |
 | `users.dat` | 全部账户信息 | `RecordArray<Account>` | 无 |
-| `users.idx` | 账户 `userid` 索引 | `UnrolledMap<KeyUserID, long long>` | `[userid]`->`index` |
+| `users.idx` | 账户 UserID 索引 | `UnrolledMap<UserID, long long>` | `[userid]`->`index` |
 | `books.dat` | 全部图书信息 | `RecordArray<Book>` | 无 |
-| `books.idx` | 图书 `ISBN` 索引 | `UnrolledMap<KeyISBN, long long>` | `[ISBN]`->`index` |
-| `name.idx` | 图书 `name` 索引 | `UnrolledMap<KeyName, long long>` | `[name]`->`[ISBN]` |
-| `author.idx` | 图书 `author` 索引 | `UnrolledMap<KeyAuthor, long long>` | `[author]`->`[ISBN]` |
-| `keyword.idx` | 图书 `keyword` 索引 | `UnrolledMap<KeyKeyword, long long>` | `[keyword]`->`[ISBN]` |
+| `books.idx` | 图书 ISBN 索引 | `UnrolledMap<ISBN, long long>` | `[ISBN]`->`index` |
+| `name.idx` | 图书书名索引 | `UnrolledMap<Name, ISBN>` | `[name]`->`[ISBN]` |
+| `author.idx` | 图书作者索引 | `UnrolledMap<Author, ISBN>` | `[author]`->`[ISBN]` |
+| `keyword.idx` | 图书关键词索引 | `UnrolledMap<Keyword, ISBN>` | `[keyword]`->`[ISBN]` |
 | `finance.log` | 财务流水记录 | `RecordArray<FinanceRecord>` | 无 |
 | `operation.log` | 操作日志记录 | `RecordArray<OperationLog>` | 无 |
-| `operation.idx` | 操作 `userid` 索引 | `UnrolledMap<KeyUserID, long long>` | `[userid]` |
+| `operation.idx` | 操作 UserID 索引 | `UnrolledMap<UserID, long long>` | `[userid]`->`index` |
 
 文件后缀类型代表了该文件的存储方式：
 
@@ -219,7 +219,6 @@ Bookstore-2025/
 | username | `char[31]` | 显示名称，`'\0'` 结尾，最大 30 字符 |
 | password | `char[31]` | 密码，`'\0'` 结尾，最大 30 字符 |
 | privilege | `int` | 权限，包括 `{0} {1} {3} {7}` |
-| valid | `bool` | 有效标记 |
 
 ### books.dat 单条记录
 
@@ -231,7 +230,6 @@ Bookstore-2025/
 | keyword | `char[61]` | 关键词，`'\|'` 分隔，`'\0'` 结尾，最大 60 字符
 | stock | `long long` | 库存数量 |
 | price | `long long` | 单价 |
-| valid | `bool` | 有效标记 |
 
 ### finance.log 单条流水
 
@@ -275,35 +273,35 @@ struct Book {
     long long price   = 0;
 };
 
-// ========== Key ==========
+// ========== Key/Value ==========
 
-struct KeyUserID {
+struct UserID {
     char userid[31] = {};
-    bool operator<(const KeyUserID &o) const {
+    bool operator<(const UserID &o) const {
         return std::strcmp(userid, o.userid) < 0;
     }
 };
-struct KeyISBN {
+struct ISBN {
     char isbn[21] = {};
-    bool operator<(const KeyISBN &o) const {
+    bool operator<(const ISBN &o) const {
         return std::strcmp(isbn, o.isbn) < 0;
     }
 };
-struct KeyName {
+struct Name {
     char name[61] = {};
-    bool operator<(const KeyName &o) const {
+    bool operator<(const Name &o) const {
         return std::strcmp(name, o.name) < 0;
     }
 };
-struct KeyAuthor {
+struct Author {
     char author[61] = {};
-    bool operator<(const KeyAuthor &o) const {
+    bool operator<(const Author &o) const {
         return std::strcmp(author, o.author) < 0;
     }
 };
-struct KeyKeyword {
+struct Keyword {
     char keyword[61] = {};
-    bool operator<(const KeyKeyword &o) const {
+    bool operator<(const Keyword &o) const {
         return std::strcmp(keyword, o.keyword) < 0;
     }
 };
@@ -332,8 +330,8 @@ enum class OperationType : int {
 };
 
 struct OperationRecord {
-    char userid[31]              = {};
     OperationType operation_type = OperationType::REGISTER;
+    char userid[31]              = {};
     char detail[256]             = {};
 };
 
@@ -389,11 +387,12 @@ struct BookCommand {
     char keyword[61]     = {};
     long long quantity   = 0;
     long long price      = 0;
+    long long total_cost = 0;
 };
 
 // ========== LogCommand ==========
 
-enum class LogCommandType {
+enum class LogCommandType : int {
     SHOW_FINANCE,
     LOG,
     REPORT_FINANCE,
@@ -492,7 +491,7 @@ public:
 class UsersManager {
 private:
     RecordArray<Account> users_dat_;
-    UnrolledMap<KeyUserID, long long> users_idx_;
+    UnrolledMap<UserID, long long> users_idx_;
 public:
     void init();
     bool findByUserID(const char *userid, Account &out);
@@ -507,14 +506,14 @@ public:
 class BooksManager {
 private:
     RecordArray<Book> book_dat_;
-    UnrolledMap<KeyISBN, long long> isbn_idx_;
-    UnrolledMap<KeyName, long long> name_idx_;
-    UnrolledMap<KeyAuthor, long long> author_idx_;
-    UnrolledMap<KeyKeyword, long long> keyword_idx_;
+    UnrolledMap<ISBN, long long> isbn_idx_;
+    UnrolledMap<Name, ISBN> name_idx_;
+    UnrolledMap<Author, ISBN> author_idx_;
+    UnrolledMap<Keyword, ISBN> keyword_idx_;
 
-    bool findByName(std::string name, std::vector<long long>& indexs) const;
-    bool findByAuthor(std::string author, std::vector<long long>& indexs) const;
-    bool findByKeyword(std::string keyword, std::vector<long long>& indexs) const;
+    bool findByName(std::string name, std::vector<long long>& indexes) const;
+    bool findByAuthor(std::string author, std::vector<long long>& indexes) const;
+    bool findByKeyword(std::string keyword, std::vector<long long>& indexes) const;
 public:
     bool findByISBN(std::string isbn, Book& out) const;
 
@@ -535,9 +534,9 @@ class LogsManager {
 private:
     RecordArray<FinanceRecord> finance_log_;
     RecordArray<OperationRecord> operation_log_;
-    UnrolledMap<KeyUserID, long long> operation_idx_;
+    UnrolledMap<UserID, long long> operation_idx_;
 
-    bool findByUserID(const char* userid, std::vector<long long>& indexs) const;
+    bool findByUserID(const char* userid, std::vector<long long>& indexes) const;
 public:
     void appendFinance(const FinanceRecord &record);
     bool traverseLastFinance(long long count, std::function<void(const FinanceRecord &)> callback);
