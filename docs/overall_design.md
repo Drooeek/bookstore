@@ -16,25 +16,25 @@
 
 指令及其所需的最低用户权限如下：
 
-| 用户角色 | 权限值 | 可执行指令 | 指令说明 |
-| --- | --- | --- | --- |
-| 游客 | 0 | `quit` | 退出系统 |
-|  |  | `exit` | 退出系统 |
-|  |  | `register` | 注册新账户，权限为顾客 |
-|  |  | `su` | 登录到指定的已有用户 |
-|  |  | `logout` | 退出登录栈顶的用户 |
-| 顾客 | 1 | `show` | 根据需求查询图书 |
-|  |  | `buy` | 购买当前选中图书 |
-|  |  | `passwd` | 修改用户的登录密码 |
-| 销售人员 | 3 | `select` | 选中一本图书进行后续操作 |
-|  |  | `modify` | 修改当前选中图书的信息 |
-|  |  | `import` | 图书进货 |
-|  |  | `useradd` | 创建新用户，并指定目标权限 |
-| 店长 | 7 | `delete` | 删除指定用户 |
-|  |  | `show finance` | 查看财务汇总 |
-|  |  | `log` | 输出全部操作日志 |
-|  |  | `report finance` | 生成财务报表 |
-|  |  | `report employee` | 生成员工工作报告 |
+| 用户角色 | 权限值 | 可执行指令 | 指令说明 | 指令格式 |
+| --- | --- | --- | --- | --- |
+| 游客 | 0 | `quit` | 退出系统 | `quit` |
+|  |  | `exit` | 退出系统 | `exit` |
+|  |  | `register` | 注册新账户，权限为顾客 | `register [UserID] [Password] [Username]` |
+|  |  | `su` | 登录到指定的已有用户 | `su [UserID] ([Password])?` |
+| 顾客 | 1 | `logout` | 退出登录栈顶的用户 | `logout` |
+|  |  | `show` | 根据需求查询图书 | `show (-ISBN=[ISBN] \| -name="[BookName]" \| -author="[Author]" \| -keyword="[Keyword]")?` |
+|  |  | `buy` | 购买指定数量的指定图书 | `buy [ISBN] [Quantity]` |
+|  |  | `passwd` | 修改用户的登录密码（只有店长无需输入原密码） | `passwd [UserID] ([CurrentPassword])? [NewPassword]` |
+| 销售人员 | 3 | `select` | 选中一本图书进行后续操作 | `select [ISBN]` |
+|  |  | `modify` | 修改当前选中图书的信息 | `modify (-ISBN=[ISBN] \| -name="[BookName]" \| -author="[Author]" \| -keyword="[Keyword]" \| -price=[Price])+` |
+|  |  | `import` | 图书进货 | `import [Quantity] [TotalCost]` |
+|  |  | `useradd` | 创建新用户，并指定目标权限 | `useradd [UserID] [Password] [Privilege] [Username]` |
+| 店长 | 7 | `delete` | 删除指定用户 | `delete [UserID]` |
+|  |  | `show finance` | 查看财务汇总 | `show finance ([Count])?` |
+|  |  | `log` | 输出全部操作日志 | `log` |
+|  |  | `report finance` | 生成财务报表 | `report finance` |
+|  |  | `report employee` | 生成员工工作报告 | `report employee` |
 
 ## 2 主体逻辑说明
 
@@ -191,9 +191,9 @@ Bookstore-2025/
 | 文件名 | 用途 | 底层组件 | Key->Value |
 | --- | --- | --- | --- |
 | `users.dat` | 全部账户信息 | `RecordArray<Account>` | 无 |
-| `users.idx` | 账户 `userid` 索引 | `UnrolledMap<KeyUserID, long long>` | `[userid]`->`offset` |
+| `users.idx` | 账户 `userid` 索引 | `UnrolledMap<KeyUserID, long long>` | `[userid]`->`index` |
 | `books.dat` | 全部图书信息 | `RecordArray<Book>` | 无 |
-| `books.idx` | 图书 `ISBN` 索引 | `UnrolledMap<KeyISBN, long long>` | `[ISBN]`->`offset` |
+| `books.idx` | 图书 `ISBN` 索引 | `UnrolledMap<KeyISBN, long long>` | `[ISBN]`->`index` |
 | `name.idx` | 图书 `name` 索引 | `UnrolledMap<KeyName, long long>` | `[name]`->`[ISBN]` |
 | `author.idx` | 图书 `author` 索引 | `UnrolledMap<KeyAuthor, long long>` | `[author]`->`[ISBN]` |
 | `keyword.idx` | 图书 `keyword` 索引 | `UnrolledMap<KeyKeyword, long long>` | `[keyword]`->`[ISBN]` |
@@ -252,62 +252,102 @@ Bookstore-2025/
 
 ## 6 类、结构体设计
 
-### 基础数据 结构体
+### 基础数据结构体
 
 ```cpp
-
 // ========== Account ==========
 
 struct Account {
-    char userid[31];
-    char username[31];
-    char password[31];
-    int privilege;
-    bool valid;
+    char userid[31]    = {};
+    char username[31]  = {};
+    char password[31]  = {};
+    int privilege      = 0;
 };
 
 // ========== Book ==========
 
 struct Book {
-    char isbn[21];
-    char name[61];
-    char author[61];
-    char keyword[61];
-    long long stock;
-    long long price;
-    bool valid;
+    char isbn[21]     = {};
+    char name[61]     = {};
+    char author[61]   = {};
+    char keyword[61]  = {};
+    long long stock   = 0;
+    long long price   = 0;
 };
 
 // ========== Key ==========
 
 struct KeyUserID {
-    char userid[31];
-    bool operator<(const KeyUserID &o) const;
+    char userid[31] = {};
+    bool operator<(const KeyUserID &o) const {
+        return std::strcmp(userid, o.userid) < 0;
+    }
 };
-
 struct KeyISBN {
-    char isbn[21];
-    bool operator<(const KeyISBN &o) const;
+    char isbn[21] = {};
+    bool operator<(const KeyISBN &o) const {
+        return std::strcmp(isbn, o.isbn) < 0;
+    }
 };
-
 struct KeyName {
-    char name[61];
-    bool operator<(const KeyName &o) const;
+    char name[61] = {};
+    bool operator<(const KeyName &o) const {
+        return std::strcmp(name, o.name) < 0;
+    }
 };
-
 struct KeyAuthor {
-    char author[61];
-    bool operator<(const KeyAuthor &o) const;
+    char author[61] = {};
+    bool operator<(const KeyAuthor &o) const {
+        return std::strcmp(author, o.author) < 0;
+    }
 };
-
 struct KeyKeyword {
-    char keyword[61];
-    bool operator<(const KeyKeyword &o) const;
+    char keyword[61] = {};
+    bool operator<(const KeyKeyword &o) const {
+        return std::strcmp(keyword, o.keyword) < 0;
+    }
 };
 
-// ========== Command ==========
+// ========== Record ==========
 
-enum UserCommandType {
+struct FinanceRecord {
+    bool is_income     = false;
+    long long amount   = 0;
+    char isbn[21]      = {};
+    long long quantity = 0;
+};
+
+enum class OperationType : int {
+    REGISTER,
+    SU,
+    LOGOUT,
+    PASSWD,
+    USERADD,
+    DELETE,
+    SELECT,
+    MODIFY,
+    IMPORT,
+    BUY,
+    SHOW,
+};
+
+struct OperationRecord {
+    char userid[31]              = {};
+    OperationType operation_type = OperationType::REGISTER;
+    char detail[256]             = {};
+};
+
+// ========== LoginFrame ==========
+
+struct LoginFrame {
+    char userid[31]        = {};
+    int privilege          = 0;
+    char selected_isbn[21] = {};
+};
+
+// ========== UserCommand ==========
+
+enum class UserCommandType : int {
     SU,
     LOGOUT,
     REGISTER,
@@ -317,32 +357,43 @@ enum UserCommandType {
 };
 
 struct UserCommand {
-    UserCommandType type;
-    char userid[31];
-    char password[31];
-    char username[31];
-    int privilege;
+    UserCommandType type   = UserCommandType::SU;
+    char userid[31]        = {};
+    char password[31]      = {};
+    char new_password[31]  = {};
+    char username[31]      = {};
+    int privilege          = 0;
 };
 
-enum BookCommandType {
-    SHOW,
-    BUY,
-    SELECT,
-    MODIFY,
-    IMPORT
+// ========== BookCommand ==========
+
+enum class BookCommandType {
+    SHOW, BUY, SELECT, MODIFY, IMPORT
+};
+
+enum BookMask : unsigned int {
+    ISBN     = 1u << 0,
+    NAME     = 1u << 1,
+    AUTHOR   = 1u << 2,
+    KEYWORD  = 1u << 3,
+    QUANTITY = 1u << 4,
+    PRICE    = 1u << 5
 };
 
 struct BookCommand {
-    BookCommandType type;
-    char isbn[21];
-    char name[61];
-    char author[61];
-    char keyword[61];
-    long long quantity;
-    long long price;
+    BookCommandType type  = BookCommandType::SHOW;
+    unsigned int mask    = 0;
+    char isbn[21]        = {};
+    char name[61]        = {};
+    char author[61]      = {};
+    char keyword[61]     = {};
+    long long quantity   = 0;
+    long long price      = 0;
 };
 
-enum LogCommandType {
+// ========== LogCommand ==========
+
+enum class LogCommandType {
     SHOW_FINANCE,
     LOG,
     REPORT_FINANCE,
@@ -350,31 +401,40 @@ enum LogCommandType {
 };
 
 struct LogCommand {
-    LogCommandType type;
-    long long count;
+    LogCommandType type  = LogCommandType::SHOW_FINANCE;
+    long long count      = 0;   // -1 表示全部
 };
+```
 
-// ========== Record ==========
+### 存储组件
 
-struct FinanceRecord {
-    bool is_income;
-    long long amount;
-    char isbn[21];
-    long long quantity;
-};
+```cpp
+// ========== RecordArray ==========
+template<class T, long long info_len = 2>
+class RecordArray {
+public:
+    explicit RecordArray(const std::string& file_name);
+    void clear();
+    bool get_info(long long index, long long& i);
+    bool update_info(long long index, long long i);
 
-struct OperationRecord {
-    char userid[31];
-    int operation_type;
-    char detail[256];
-};
+    long long append(const T& t);
+    bool update(const long long index, const T& t);
+    bool get(const long long index, T& t);
 
-// ========== LoginFrame ==========
-struct LoginFrame {
-    char userid[31];
-    int privilege;
-    char selected_isbn[21];
-};
+    long long size() const;
+}
+
+// ========== UnrolledMap ==========
+template<class Key, class Value>
+class UnrolledMap {
+public:
+    explicit UnrolledMap(const std::string& filename = "unrolled_map.db");
+    bool insert(const Key& key, const Value& value);
+    bool erase(const Key& key, const Value& value);
+    bool find(const Key& key, std::vector<Value>& value) const;
+    void clear();
+}
 ```
 
 ### Parser 类
@@ -432,8 +492,6 @@ public:
 ### Manager 类
 
 ```cpp
-#include <functional>
-
 // ========== UsersManager ==========
 class UsersManager {
 private:
@@ -441,10 +499,12 @@ private:
     UnrolledMap<KeyUserID, long long> users_idx_;
 public:
     void init();
-    bool findById(const char *userid, Account &out);
+    bool findByUserID(const char *userid, Account &out);
     bool add(const Account &account);
     bool update(const Account &account);
     bool remove(const char *userid);
+
+    bool traverseAllAccount(const std::function<bool(const Account&)>& callback) const;
 };
 
 // ========== BooksManager ==========
@@ -455,17 +515,23 @@ private:
     UnrolledMap<KeyName, long long> name_idx_;
     UnrolledMap<KeyAuthor, long long> author_idx_;
     UnrolledMap<KeyKeyword, long long> keyword_idx_;
+
+    bool findByName(std::string name, std::vector<long long>& indexs) const;
+    bool findByAuthor(std::string author, std::vector<long long>& indexs) const;
+    bool findByKeyword(std::string keyword, std::vector<long long>& indexs) const;
 public:
-    bool findByISBN(const char *isbn, Book &out);
+    bool findByISBN(std::string isbn, Book& out) const;
 
-    bool findByName(const char *name, std::vector<Book> &out);
-    bool findByAuthor(const char *author, std::vector<Book> &out);
-    bool findByKeyword(const char *name, std::vector<Book> &out);
+    bool traverseByName(std::string name,
+                      const std::function<bool(const Book&)>& callback) const;
+    bool traverseByAuthor(std::string author,
+                          const std::function<bool(const Book&)>& callback) const;
+    bool traverseByKeyword(std::string keyword,
+                           const std::function<bool(const Book&)>& callback) const;
+    bool traverseAllBook(const std::function<bool(const Book&)>& callback) const;
 
-    bool traverseAllBook(std::function<void(const Book &)> callback);
-
-    bool add(const Book &book);
-    bool update(const Book &book);
+    bool add(const Book& book);
+    bool update(const Book& book);
 };
 
 // ========== LogsManager ==========
@@ -473,8 +539,9 @@ class LogsManager {
 private:
     RecordArray<FinanceRecord> finance_log_;
     RecordArray<OperationRecord> operation_log_;
-    UnrolledMap<KeyUserID, std::vector<long long>> operation_idx_;
+    UnrolledMap<KeyUserID, long long> operation_idx_;
 
+    bool findByUserID(const char* userid, std::vector<long long>& indexs) const;
 public:
     void appendFinance(const FinanceRecord &record);
     bool traverseLastFinance(long long count, std::function<void(const FinanceRecord &)> callback);
@@ -497,7 +564,8 @@ public:
     bool validUserId(const std::string &s);
     bool validPassword(const std::string &s);
     bool validNumber(const std::string &s);
-    std::string formatAmount(long long amount);
+    std::string amountToString(long long amount);
+    long long amountToNum(std::string amount);
     std::string trim(const std::string &s);
 };
 ```
