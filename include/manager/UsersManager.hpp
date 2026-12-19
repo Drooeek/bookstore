@@ -19,8 +19,9 @@ public:
     UsersManager();
     ~UsersManager();
 
+    void findByUserID(const char *userid, Account &out);
+
     void addUser(const Account &account);
     void updateUser(const Account &account);
-    void findByUserID(const char *userid, Account &out);
     void removeUser(const char *userid);
 };

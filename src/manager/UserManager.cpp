@@ -1,4 +1,5 @@
 #include "../../include/manager/UsersManager.hpp"
+#include "../../include/utils/Error.hpp"
 #include <vector>
 
 UsersManager::UsersManager() 
@@ -28,14 +29,28 @@ long long UsersManager::findIndex(const char* userid) {
     else return index[0];
 }
 
+void UsersManager::findByUserID(const char *userid, Account &out) {
+    long long index = findIndex(userid);
+    if (index == NULL_ACCOUNT) {
+        throw Error("user not found");
+    }
+    users_dat_.get(index, out);
+}
+
 void UsersManager::addUser(const Account &account) {
-    
+    if (findIndex(account.userid) != NULL_ACCOUNT) {
+        throw Error("user exists");
+    }
+    long long index = users_dat_.append(account);
+    UserID userid(account.userid);
+    users_idx_.insert(userid, index);
 }
 void UsersManager::updateUser(const Account &account) {
-
-}
-void UsersManager::findByUserID(const char *userid, Account &out) {
-
+    long long index = findIndex(account.userid);
+    if (index == NULL_ACCOUNT) {
+        throw Error("user not found");
+    }
+    users_dat_.update(index, account);
 }
 void UsersManager::removeUser(const char *userid) {
 
