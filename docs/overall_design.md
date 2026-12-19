@@ -197,19 +197,21 @@ Bookstore-2025/
 | `name.idx` | 图书书名索引 | `UnrolledMap<Name, ISBN>` | `[name]`->`[ISBN]` |
 | `author.idx` | 图书作者索引 | `UnrolledMap<Author, ISBN>` | `[author]`->`[ISBN]` |
 | `keyword.idx` | 图书关键词索引 | `UnrolledMap<Keyword, ISBN>` | `[keyword]`->`[ISBN]` |
-| `finance.log` | 财务流水记录 | `RecordArray<FinanceRecord>` | 无 |
-| `operation.log` | 操作日志记录 | `RecordArray<OperationLog>` | 无 |
+| `finance.dat` | 财务流水记录 | `RecordArray<FinanceRecord>` | 无 |
+| `operation.dat` | 操作日志记录 | `RecordArray<OperationLog>` | 无 |
 | `operation.idx` | 操作 UserID 索引 | `UnrolledMap<UserID, long long>` | `[userid]`->`index` |
 
+
+### （1）
 文件后缀类型代表了该文件的存储方式：
 
 | 后缀 | 名称 | 底层组件 | 用途与读写 |
 | --- | --- | --- | --- |
-| `.dat` | 业务数据文件 | `RecordArray<T>` | 存放完整业务结构体；支持按偏移随机读取、原地覆盖更新、追加写入；记录分配后偏移固定 |
-| `.log` | 流水日志文件 | `RecordArray<T>` | 流水记录，只追加、不修改已有旧记录，不维护索引，一般顺序遍历读取 |
-| `.idx` | 索引文件 | `UnrolledMap<Key, long long>` | 外存有序块状链表，保存键到数据偏移的映射；按索引升序维护数据；支持插入、删除、修改、单点 / 范围查找 |
+| `.dat` | 数据文件 | `RecordArray<T>` | 存放完整业务结构体；支持按偏移随机读取、原地覆盖更新、追加写入；记录分配后偏移固定 |
+| `.idx` | 索引文件 | `UnrolledMap<Key, Value>` | 外存有序块状链表，保存键值映射；按索引升序维护数据；支持插入、删除、修改、单点 / 范围查找 |
 
-除 `.idx` 索引文件，其他文件单条记录格式如下：
+### （2）
+数据文件单条记录格式如下：
 
 ### users.dat 单条记录
 
@@ -231,7 +233,7 @@ Bookstore-2025/
 | stock | `long long` | 库存数量 |
 | price | `long long` | 单价 |
 
-### finance.log 单条流水
+### finance.dat 单条流水
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
@@ -240,7 +242,7 @@ Bookstore-2025/
 | quantity | `long long` | 交易数量 |
 | amount | `long long` | 交易金额 |
 
-### operation.log 单条操作日志
+### operation.dat 单条操作日志
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
@@ -250,7 +252,7 @@ Bookstore-2025/
 
 ## 6 类、结构体设计
 
-### 基础数据结构体
+### 基础数据 结构体
 
 ```cpp
 // ========== Account ==========
@@ -271,39 +273,6 @@ struct Book {
     char keyword[61]  = {};
     long long stock   = 0;
     long long price   = 0;
-};
-
-// ========== Key/Value ==========
-
-struct UserID {
-    char userid[31] = {};
-    bool operator<(const UserID &o) const {
-        return std::strcmp(userid, o.userid) < 0;
-    }
-};
-struct ISBN {
-    char isbn[21] = {};
-    bool operator<(const ISBN &o) const {
-        return std::strcmp(isbn, o.isbn) < 0;
-    }
-};
-struct Name {
-    char name[61] = {};
-    bool operator<(const Name &o) const {
-        return std::strcmp(name, o.name) < 0;
-    }
-};
-struct Author {
-    char author[61] = {};
-    bool operator<(const Author &o) const {
-        return std::strcmp(author, o.author) < 0;
-    }
-};
-struct Keyword {
-    char keyword[61] = {};
-    bool operator<(const Keyword &o) const {
-        return std::strcmp(keyword, o.keyword) < 0;
-    }
 };
 
 // ========== Record ==========
@@ -405,31 +374,57 @@ struct LogCommand {
 };
 ```
 
-### 存储组件
+### 键值 结构体
 
 ```cpp
-// ========== RecordArray ==========
-template<class T, long long info_len = 2>
-class RecordArray {
-public:
-    explicit RecordArray(const std::string& file_name);
-    long long put(const T& t);
-    bool update(const long long index, const T& t);
-    bool get(const long long index, T& t);
-    void erase(long long block_index);
-    void clear();
-}
+// ========== Key/Value ==========
 
-// ========== UnrolledMap ==========
-template<class Key, class Value>
-class UnrolledMap {
-public:
-    explicit UnrolledMap(const std::string& filename);
-    bool insert(const Key& key, const Value& value);
-    bool erase(const Key& key, const Value& value);
-    bool find(const Key& key, std::vector<Value>& value) const;
-    void clear();
-}
+struct UserID {
+    char userid[31] = {};
+    bool operator<(const UserID &o) const {
+        return std::strcmp(userid, o.userid) < 0;
+    }
+    bool operator==(const UserID &o) const {
+        return std::strcmp(userid, o.userid) == 0;
+    }
+};
+struct ISBN {
+    char isbn[21] = {};
+    bool operator<(const ISBN &o) const {
+        return std::strcmp(isbn, o.isbn) < 0;
+    }
+    bool operator==(const ISBN &o) const {
+        return std::strcmp(isbn, o.isbn) == 0;
+    }
+};
+struct Name {
+    char name[61] = {};
+    bool operator<(const Name &o) const {
+        return std::strcmp(name, o.name) < 0;
+    }
+    bool operator==(const Name &o) const {
+        return std::strcmp(name, o.name) == 0;
+    }
+};
+struct Author {
+    char author[61] = {};
+    bool operator<(const Author &o) const {
+        return std::strcmp(author, o.author) < 0;
+    }
+    bool operator==(const Author &o) const {
+        return std::strcmp(author, o.author) == 0;
+    }
+};
+struct Keyword {
+    char keyword[61] = {};
+    bool operator<(const Keyword &o) const {
+        return std::strcmp(keyword, o.keyword) < 0;
+    }
+    bool operator==(const Keyword &o) const {
+        return std::strcmp(keyword, o.keyword) == 0;
+    }
+};
+
 ```
 
 ### Parser 类
@@ -489,66 +484,51 @@ public:
 ```cpp
 // ========== UsersManager ==========
 class UsersManager {
-private:
-    RecordArray<Account> users_dat_;
-    UnrolledMap<UserID, long long> users_idx_;
 public:
-    void init();
-    bool findByUserID(const char *userid, Account &out);
-    bool add(const Account &account);
-    bool update(const Account &account);
-    bool remove(const char *userid);
 
-    bool traverseAllAccount(const std::function<bool(const Account&)>& callback) const;
 };
 
 // ========== BooksManager ==========
 class BooksManager {
-private:
-    RecordArray<Book> book_dat_;
-    UnrolledMap<ISBN, long long> isbn_idx_;
-    UnrolledMap<Name, ISBN> name_idx_;
-    UnrolledMap<Author, ISBN> author_idx_;
-    UnrolledMap<Keyword, ISBN> keyword_idx_;
-
-    bool findByName(std::string name, std::vector<long long>& indexes) const;
-    bool findByAuthor(std::string author, std::vector<long long>& indexes) const;
-    bool findByKeyword(std::string keyword, std::vector<long long>& indexes) const;
 public:
-    bool findByISBN(std::string isbn, Book& out) const;
 
-    bool traverseByName(std::string name,
-                      const std::function<bool(const Book&)>& callback) const;
-    bool traverseByAuthor(std::string author,
-                          const std::function<bool(const Book&)>& callback) const;
-    bool traverseByKeyword(std::string keyword,
-                           const std::function<bool(const Book&)>& callback) const;
-    bool traverseAllBook(const std::function<bool(const Book&)>& callback) const;
-
-    bool add(const Book& book);
-    bool update(const Book& book);
 };
 
 // ========== LogsManager ==========
 class LogsManager {
-private:
-    RecordArray<FinanceRecord> finance_log_;
-    RecordArray<OperationRecord> operation_log_;
-    UnrolledMap<UserID, long long> operation_idx_;
-
-    bool findByUserID(const char* userid, std::vector<long long>& indexes) const;
 public:
-    void appendFinance(const FinanceRecord &record);
-    bool traverseLastFinance(long long count, std::function<void(const FinanceRecord &)> callback);
-    bool traverseAllFinance(std::function<void(const FinanceRecord &)> callback);
-    bool getFinanceReport(long long &total_income, long long &total_expense);
-
-    void appendOperation(const OperationRecord &record);
-    bool traverseAllOperation(std::function<void(const OperationRecord &)> callback);
-    bool traverseUserOperation(const char *userid, std::function<void(const OperationRecord &)> callback);
 
 };
+```
 
+### 存储组件
+
+```cpp
+// ========== RecordArray ==========
+template<class T, long long info_len = 2>
+class RecordArray {
+public:
+    explicit RecordArray(const std::string& filename);
+    long long append(const T& t);
+    bool update(const long long index, const T& t);
+    bool get(const long long index, T& t);
+    void erase(long long block_index);
+    void clear();
+}
+
+// ========== UnrolledMap ==========
+template<class Key, class Value>
+class UnrolledMap {
+public:
+    explicit UnrolledMap(const std::string& filename);
+    bool insert(const Key& key, const Value& value);
+    bool erase(const Key& key, const Value& value);
+    template<class Func>
+    bool find(const Key& key, std::vector<Value> &out) const;
+    template<class Func>
+    bool traverse(std::vector<Value> &out)
+    void clear();
+}
 ```
 
 ### Utils 类

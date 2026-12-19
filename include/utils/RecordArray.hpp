@@ -1,5 +1,4 @@
-#ifndef RECORD_ARRAY_HPP
-#define RECORD_ARRAY_HPP
+#pragma once
 
 #include <fstream>
 #include <string>
@@ -73,8 +72,8 @@ private:
     }
 
 public:
-    explicit RecordArray(const std::string& base = "record_array")
-        : filename_(base)
+    explicit RecordArray(const std::string& filename = "record_array")
+        : filename_(filename)
     {
         initialise();
     }
@@ -89,7 +88,7 @@ public:
 
     // === 写入块 ===
 
-    long long put(const T& t) {
+    long long append(const T& t) {
         long long block_index;
 
         if (meta_.free_head_index != NULL_BLOCK) {
@@ -156,5 +155,3 @@ public:
         initialise();
     }
 };
-
-#endif // RECORD_ARRAY_HPP

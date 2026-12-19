@@ -1,5 +1,4 @@
-#ifndef UNROLLED_MAP_H
-#define UNROLLED_MAP_H
+#pragma once
 
 #include <string>
 #include <fstream>
@@ -240,9 +239,9 @@ private:
     }
 
 public:
-    explicit UnrolledMap(const std::string& base = "unrolled_map")
-        : header_filename_(base + ".hdr"),
-          body_filename_(base + ".dat")
+    explicit UnrolledMap(const std::string& filename = "unrolled_map")
+        : header_filename_(filename + ".hdr"),
+          body_filename_(filename + ".dat")
     {
         initialise();
     }
@@ -412,8 +411,8 @@ public:
 
     // === 查找 ===
 
-    bool find(const Key& key, std::vector<Value>& value) const {
-        value.clear();
+    bool find(const Key& key, std::vector<Value> &out) const {
+        out.clear();
         if (meta_.head_block_index == NULL_BLOCK) return false;
 
         bool found = false;
@@ -449,10 +448,10 @@ public:
                 else hi = mid;
             }
 
-            // 收集该 key 对应的全部 value
+            // 逐条处理该 key 对应的 value
             for (long long i = lo; i < header.count; ++i) {
                 if (body.entries[i].key == key) {
-                    value.push_back(body.entries[i].value);
+                    out.push_back(body.entries[i].value);
                     found = true;
                 } else {
                     return found;
@@ -464,6 +463,35 @@ public:
 
         return found;
     }
+
+    // === 遍历 ===
+    bool traverse(std::vector<Value> &out) const {
+        out.clear();
+
+        if (meta_.head_block_index == NULL_BLOCK) {
+            return false;
+        }
+
+        bool found = false;
+        long long cur = meta_.head_block_index;
+
+        while (cur != NULL_BLOCK) {
+            const BlockHeader& header = header_cache_[cur];
+
+            if (header.count > 0) {
+                BlockBody body;
+                readBlockBody(cur, body);
+
+                for (long long i = 0; i < header.count; ++i) {
+                    out.push_back(body.entries[i].value);
+                }
+
+                found = true;
+            }
+            cur = header.next_block_index;
+        }
+        return found;
+    }   
 
     // === 清空 ===
 
@@ -481,5 +509,3 @@ public:
         initialise();
     }
 };
-
-#endif // UNROLLED_MAP_H
