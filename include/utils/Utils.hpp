@@ -5,20 +5,20 @@
 
 class Utils {
 public:
-    bool validUserId(const std::string &s);
+    static bool validUserId(const std::string &s);
 
-    bool validPassword(const std::string &s);
+    static bool validPassword(const std::string &s);
 
-    bool validNumber(const std::string &s);
+    static bool validNumber(const std::string &s);
 
-    std::string amountToString(long long amount);
+    static std::string amountToString(long long amount);
 
-    long long amountToNum(const std::string amount);
+    static long long amountToNum(const std::string amount);
     
-    std::string trim(const std::string &s);
+    static std::string trim(const std::string &s);
 
     template<class Func>
-    void forEachKeyword(const char *s, Func callback) {
+    static void forEachKeyword(const char *s, Func callback) {
         if (s == nullptr) return;
 
         const char *p = s;

@@ -10,6 +10,9 @@ private:
     RecordArray<FinanceRecord> finance_dat_;
     RecordArray<OperationRecord> operation_dat_;
     UnrolledMap<UserID, long long> operation_idx_;
+
+    void printFinance(const FinanceRecord& record) const;
+    void printOperation(const OperationRecord& record) const;
     
 public:
     LogsManager();
@@ -18,17 +21,10 @@ public:
     void appendFinance(const FinanceRecord &record);
     void appendOperation(const OperationRecord &record);
 
-    bool showLastFinance(long long count);
-    bool showAllFinance();
-    bool showAllOperation();
+    void showLastFinance(long long count) const;
+    void showAllFinance() const;
 
-    bool reportFinance();
-    bool reportEmployee(const char *userid);
+    void reportOperation() const;
+    void reportFinance() const;
+    void reportEmployee() const;
 };
-
-/*
-show finance ([Count])?
-log
-report finance
-report employee
-*/

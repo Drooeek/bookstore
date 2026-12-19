@@ -165,4 +165,10 @@ public:
 
         initialise();
     }
+
+    // == 块总数 ==
+
+    long long size() const {
+        return meta_.block_count;
+    }
 };

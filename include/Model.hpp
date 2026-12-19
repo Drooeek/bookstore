@@ -40,6 +40,7 @@ enum class OperationType : int {
 struct OperationRecord {
     OperationType operation_type = OperationType::REGISTER;
     char userid[31]              = {};
+    bool is_work                 = false;
     char detail[256]             = {};
 };
 

@@ -466,7 +466,7 @@ public:
 
     // === 遍历 ===
     template<class Func>
-    bool traverse(Func callback) const {
+    bool traverseValue(Func callback) const {
         if (meta_.head_block_index == NULL_BLOCK) {
             return false;
         }
@@ -483,6 +483,33 @@ public:
 
                 for (long long i = 0; i < header.count; ++i) {
                     callback(body.entries[i].value);
+                }
+
+                found = true;
+            }
+            cur = header.next_block_index;
+        }
+        return found;
+    }
+
+    template<class Func>
+    bool traverseEntry(Func callback) const {
+        if (meta_.head_block_index == NULL_BLOCK) {
+            return false;
+        }
+
+        bool found = false;
+        long long cur = meta_.head_block_index;
+
+        while (cur != NULL_BLOCK) {
+            const BlockHeader& header = header_cache_[cur];
+
+            if (header.count > 0) {
+                BlockBody body;
+                readBlockBody(cur, body);
+
+                for (long long i = 0; i < header.count; ++i) {
+                    callback(body.entries[i].key, body.entries[i].value);
                 }
 
                 found = true;

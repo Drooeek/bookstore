@@ -514,6 +514,7 @@ public:
     bool get(const long long index, T& t);
     void erase(long long block_index);
     void clear();
+    long long size();
 }
 
 // ========== UnrolledMap ==========
@@ -526,7 +527,9 @@ public:
     template<class Func>
     bool find(const Key& key, std::vector<Value> &out) const;
     template<class Func>
-    bool traverse(Func callback);
+    bool traverseValue(Func callback);
+    template<class Func>
+    bool traverseEntry(Func callback);
     void clear();
 }
 ```

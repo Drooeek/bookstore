@@ -73,12 +73,11 @@ void BooksManager::modifyBook(const char *isbn, const Book& new_book) {
     Author old_keyword(old_book.keyword);
     Author new_keyword(new_book.keyword);
     if (!(old_isbn == new_isbn) || !(old_keyword == new_keyword)) {
-        Utils util;
-        util.forEachKeyword(old_book.keyword, [&](const std::string &word) {
+        Utils::forEachKeyword(old_book.keyword, [&](const std::string &word) {
             Keyword old_key(word.c_str());
             keyword_idx_.erase(old_key, old_isbn);
         });
-        util.forEachKeyword(new_book.keyword, [&](const std::string &word) {
+        Utils::forEachKeyword(new_book.keyword, [&](const std::string &word) {
             Keyword new_key(word.c_str());
             keyword_idx_.insert(new_key, new_isbn);
         });
@@ -183,7 +182,7 @@ void BooksManager::showByKeyword(const char *keyword) const {
 
 void BooksManager::showAllBook() const {
     std::vector<long long> indexs;
-    book_idx_.traverse([&](long long index) {
+    book_idx_.traverseValue([&](long long index) {
         Book book{};
         book_dat_.get(index, book);
         printBook(book);
