@@ -20,7 +20,7 @@ long long BooksManager::findIndex(const char *isbn) const {
     else return index[0];
 }
 
-void BooksManager::printBook(const Book& book) {
+void BooksManager::printBook(const Book& book) const {
     std::cout << book.isbn << '\t'
               << book.name << '\t'
               << book.author << '\t'
@@ -56,18 +56,23 @@ void BooksManager::modifyBook(const char *isbn, const Book& new_book) {
     long long new_index = book_dat_.append(new_book);
     book_idx_.insert(new_isbn, new_index);
 
-    if (!(old_isbn == new_isbn)) {
-
-        Name old_name(old_book.name);
-        Name new_name(new_book.name);
+    Name old_name(old_book.name);
+    Name new_name(new_book.name);
+    if (!(old_isbn == new_isbn) || !(old_name == new_name)) {
         name_idx_.erase(old_name, old_isbn);
         name_idx_.insert(new_name, new_isbn);
+    }
 
-        Author old_author(old_book.author);
-        Author new_author(new_book.author);
+    Author old_author(old_book.author);
+    Author new_author(new_book.author);
+    if (!(old_isbn == new_isbn) || !(old_author == new_author)) {
         author_idx_.erase(old_author, old_isbn);
         author_idx_.insert(new_author, new_isbn);
+    }
 
+    Author old_keyword(old_book.keyword);
+    Author new_keyword(new_book.keyword);
+    if (!(old_isbn == new_isbn) || !(old_keyword == new_keyword)) {
         Utils util;
         util.forEachKeyword(old_book.keyword, [&](const std::string &word) {
             Keyword old_key(word.c_str());
@@ -90,6 +95,7 @@ void BooksManager::importBook(const char *isbn, long long quantity) {
     book.stock += quantity;
     book_dat_.update(index, book);
 }
+
 void BooksManager::buyBook(const char *isbn, long long quantity) {
     long long index = findIndex(isbn);
     if (index == NULL_BOOK) {
@@ -105,29 +111,81 @@ void BooksManager::buyBook(const char *isbn, long long quantity) {
 }
     
 void BooksManager::showByISBN(const char *isbn) const {
-
-}
-void BooksManager::showByName(const char *name) const {
-    std::vector<ISBN> isbn;
-    Name key_name(name);
-    name_idx_.find(key_name, isbn);
-
-    if (isbn.empty()) {
+    long long index = findIndex(isbn);
+    if (index == NULL_BOOK) {
         std::cout << '\n';
         return;
     }
+    Book book{};
+    book_dat_.get(index, book);
+    printBook(book);
+}
 
-    std::vector<long long> index;
-    for (auto key : isbn) {
-        index.push_back(findIndex(key.isbn));
+void BooksManager::showByName(const char *name) const {
+    std::vector<ISBN> isbns;
+    Name key_name(name);
+    name_idx_.find(key_name, isbns);
+
+    if (isbns.empty()) {
+        std::cout << '\n';
+        return;
+    }
+    std::vector<long long> indexs;
+    for (auto key : isbns) {
+        indexs.push_back(findIndex(key.isbn));
+    }
+    Book book{};
+    for (auto index : indexs) {
+        book_dat_.get(index, book);
+        printBook(book);
     }
 }
+
 void BooksManager::showByAuthor(const char *author) const {
+    std::vector<ISBN> isbns;
+    Author key_author(author);
+    author_idx_.find(key_author, isbns);
 
+    if (isbns.empty()) {
+        std::cout << '\n';
+        return;
+    }
+    std::vector<long long> indexs;
+    for (auto key : isbns) {
+        indexs.push_back(findIndex(key.isbn));
+    }
+    Book book{};
+    for (auto index : indexs) {
+        book_dat_.get(index, book);
+        printBook(book);
+    }
 }
+
 void BooksManager::showByKeyword(const char *keyword) const {
+    std::vector<ISBN> isbns;
+    Keyword key_keyword(keyword);
+    keyword_idx_.find(key_keyword, isbns);
 
+    if (isbns.empty()) {
+        std::cout << '\n';
+        return;
+    }
+    std::vector<long long> indexs;
+    for (auto key : isbns) {
+        indexs.push_back(findIndex(key.isbn));
+    }
+    Book book{};
+    for (auto index : indexs) {
+        book_dat_.get(index, book);
+        printBook(book);
+    }
 }
-void BooksManager::showAllBook() const {
 
+void BooksManager::showAllBook() const {
+    std::vector<long long> indexs;
+    book_idx_.traverse([&](long long index) {
+        Book book{};
+        book_dat_.get(index, book);
+        printBook(book);
+    });
 }

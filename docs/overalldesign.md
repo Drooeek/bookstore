@@ -526,7 +526,7 @@ public:
     template<class Func>
     bool find(const Key& key, std::vector<Value> &out) const;
     template<class Func>
-    bool traverse(std::vector<Value> &out)
+    bool traverse(Func callback);
     void clear();
 }
 ```

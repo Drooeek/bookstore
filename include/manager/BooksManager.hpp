@@ -1,6 +1,5 @@
 #pragma once
 
-#include <functional>
 #include "../utils/RecordArray.hpp"
 #include "../utils/UnrolledMap.hpp"
 #include "../Model.hpp"
@@ -17,7 +16,7 @@ private:
     UnrolledMap<Keyword, ISBN> keyword_idx_;
 
     long long findIndex(const char *isbn) const;
-    void printBook(const Book& book);
+    void printBook(const Book& book) const ;
     
 public:
     BooksManager();

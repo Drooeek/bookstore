@@ -465,9 +465,8 @@ public:
     }
 
     // === 遍历 ===
-    bool traverse(std::vector<Value> &out) const {
-        out.clear();
-
+    template<class Func>
+    bool traverse(Func callback) const {
         if (meta_.head_block_index == NULL_BLOCK) {
             return false;
         }
@@ -483,7 +482,7 @@ public:
                 readBlockBody(cur, body);
 
                 for (long long i = 0; i < header.count; ++i) {
-                    out.push_back(body.entries[i].value);
+                    callback(body.entries[i].value);
                 }
 
                 found = true;
