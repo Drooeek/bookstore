@@ -12,8 +12,8 @@ struct Book {
     char name[61]     = {};
     char author[61]   = {};
     char keyword[61]  = {};
-    long long stock   = 0;
     long long price   = 0;
+    long long stock   = 0;
 };
 
 struct FinanceRecord {

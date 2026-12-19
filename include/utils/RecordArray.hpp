@@ -3,8 +3,6 @@
 #include <fstream>
 #include <string>
 
-#include <stdexcept>
-
 template<class T>
 class RecordArray {
 private:
@@ -35,12 +33,8 @@ private:
         return (long long)(sizeof(Meta)) + block_index * BLOCK_SIZE;
     }
 
-    void checkIndex(long long block_index) const {
-        if (block_index < 0 || block_index >= meta_.block_count) {
-            throw std::out_of_range(
-                "RecordArray: block_index out of range or null_block visited"
-            );
-        }
+    void validIndex(long long block_index) const {
+        return (block_index >= 0 && block_index <= meta_.block_count);
     }
 
     // === 初始化与持久化 ===
@@ -99,7 +93,7 @@ public:
     // === 写入块 ===
 
     long long append(const T& t) {
-        long long block_index;
+        long long block_index = NULL_BLOCK;
 
         if (meta_.free_head_index != NULL_BLOCK) {
             // 复用空闲链表头部块
@@ -126,31 +120,30 @@ public:
 
     // === 更新指定块 ===
 
-    void update(long long block_index, const T& t) {
-        checkIndex(block_index);
+    bool update(long long block_index, const T& t) {
+        if (!validIndex(block_index)) return false;
 
         file_.clear();
         file_.seekp(blockOffset(block_index), std::ios::beg);
         file_.write(reinterpret_cast<const char*>(&t), sizeof(T));
+        return true;
     }
 
     // === 读取指定块 ===
 
-    void get(long long block_index, T& t) const {
-        checkIndex(block_index);
+    bool get(long long block_index, T& t) const {
+        if (!validIndex(block_index)) return false;
 
         file_.clear();
         file_.seekg(blockOffset(block_index), std::ios::beg);
         file_.read(reinterpret_cast<char*>(&t), sizeof(T));
+        return true;
     }
-
-
 
     // === 回收块 ===
 
-    void erase(long long block_index) {
-        if (block_index == NULL_BLOCK) return;
-        checkIndex(block_index);
+    bool erase(long long block_index) {
+        if (!validIndex(block_index)) return false;
 
         file_.clear();
         file_.seekp(blockOffset(block_index), std::ios::beg);
@@ -158,6 +151,7 @@ public:
                     sizeof(long long));
 
         meta_.free_head_index = block_index;
+        return true;
     }
 
     // === 清空 ===

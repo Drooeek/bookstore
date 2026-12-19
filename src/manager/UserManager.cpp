@@ -21,7 +21,7 @@ void UsersManager::initalise() {
     addUser(root);
 }
 
-long long UsersManager::findIndex(const char* userid) {
+long long UsersManager::findIndex(const char* userid) const {
     std::vector<long long> index;
     UserID key(userid);
     users_idx_.find(key, index);
@@ -29,7 +29,7 @@ long long UsersManager::findIndex(const char* userid) {
     else return index[0];
 }
 
-void UsersManager::findByUserID(const char *userid, Account &out) {
+void UsersManager::findByUserID(const char *userid, Account &out) const {
     long long index = findIndex(userid);
     if (index == NULL_ACCOUNT) {
         throw Error("user not found");
@@ -42,8 +42,8 @@ void UsersManager::addUser(const Account &account) {
         throw Error("user exists");
     }
     long long index = users_dat_.append(account);
-    UserID userid(account.userid);
-    users_idx_.insert(userid, index);
+    UserID key(account.userid);
+    users_idx_.insert(key, index);
 }
 void UsersManager::updateUser(const Account &account) {
     long long index = findIndex(account.userid);
@@ -53,5 +53,11 @@ void UsersManager::updateUser(const Account &account) {
     users_dat_.update(index, account);
 }
 void UsersManager::removeUser(const char *userid) {
-
+    long long index = findIndex(userid);
+    if (index == NULL_ACCOUNT) {
+        throw Error("user not found");
+    }
+    users_dat_.erase(index);
+    UserID key(userid);
+    users_idx_.erase(key, index);
 }
