@@ -29,35 +29,41 @@ long long UsersManager::findIndex(const char* userid) const {
     else return index[0];
 }
 
-void UsersManager::findByUserID(const char *userid, Account &out) const {
+bool UsersManager::findByUserID(const char *userid, Account &out) const {
     long long index = findIndex(userid);
     if (index == NULL_ACCOUNT) {
-        throw Error("user not found");
+        return false;
     }
     users_dat_.get(index, out);
+    return true;
 }
 
-void UsersManager::addUser(const Account &account) {
+bool UsersManager::addUser(const Account &account) {
     if (findIndex(account.userid) != NULL_ACCOUNT) {
-        throw Error("user exists");
+        return false;
     }
     long long index = users_dat_.append(account);
     UserID key(account.userid);
     users_idx_.insert(key, index);
+    return true;
 }
-void UsersManager::updateUser(const Account &account) {
+
+bool UsersManager::updateUser(const Account &account) {
     long long index = findIndex(account.userid);
     if (index == NULL_ACCOUNT) {
-        throw Error("user not found");
+        return false;
     }
     users_dat_.update(index, account);
+    return true;
 }
-void UsersManager::removeUser(const char *userid) {
+
+bool UsersManager::removeUser(const char *userid) {
     long long index = findIndex(userid);
     if (index == NULL_ACCOUNT) {
-        throw Error("user not found");
+        return false;
     }
     users_dat_.erase(index);
     UserID key(userid);
     users_idx_.erase(key, index);
+    return true;
 }

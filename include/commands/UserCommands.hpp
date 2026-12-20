@@ -1,6 +1,5 @@
 #pragma once
 
-#include <stack>
 #include "../manager/UsersManager.hpp"
 #include "../manager/LogsManager.hpp"
 
@@ -13,8 +12,13 @@ enum class UserCommandType : int {
     DELETE
 };
 
+namespace UserMask {
+    constexpr unsigned int PASSWORD = 1u << 0;
+}
+
 struct UserCommand {
     UserCommandType type   = UserCommandType::SU;
+    unsigned int mask      = 0;
     char userid[31]        = {};
     char password[31]      = {};
     char new_password[31]  = {};
@@ -24,8 +28,8 @@ struct UserCommand {
 
 class UserCommands {
 public:
-    bool execute(const UserCommand &command,
-                 std::stack<LoginFrame> &login_stack,
+    void execute(const UserCommand &command,
+                 LoginStack &login_stack,
                  UsersManager &users_manager,
                  LogsManager &logs_manager);
 };

@@ -1,5 +1,8 @@
 #pragma once
 
+#include <vector>
+#include<cstring>
+
 struct Account {
     char userid[31]    = {};
     char username[31]  = {};
@@ -48,4 +51,34 @@ struct LoginFrame {
     char userid[31]        = {};
     int privilege          = 0;
     char selected_isbn[21] = {};
+    bool has_selected      = false;
+};
+
+class LoginStack {
+private:
+    std::vector<LoginFrame> login_stack_;
+public:
+    void push(const LoginFrame& frame) {
+        login_stack_.push_back(frame);
+    }
+
+    void pop() {
+        login_stack_.pop_back();
+    }
+
+    const LoginFrame& top() const {
+        return login_stack_.back();
+    }
+
+    bool empty() const {
+        return login_stack_.empty();
+    }
+
+    bool isLoggedIn(const char* userid) const {
+        for (const LoginFrame& loginer : login_stack_) {
+            if (strcmp(loginer.userid, userid) == 0)
+                return true;
+        }
+        return false;
+    }
 };

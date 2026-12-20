@@ -39,10 +39,10 @@ void BooksManager::selectBook(const char *isbn) {  // isbn 不存在时创建图
     }
 }
 
-void BooksManager::modifyBook(const char *isbn, const Book& new_book) {
+bool BooksManager::modifyBook(const char *isbn, const Book& new_book) {
     long long index = findIndex(isbn);
     if (index == NULL_BOOK) {
-        throw Error("book not found");
+        return false;
     }
     Book old_book{};
     book_dat_.get(index, old_book);
@@ -82,31 +82,34 @@ void BooksManager::modifyBook(const char *isbn, const Book& new_book) {
             keyword_idx_.insert(new_key, new_isbn);
         });
     }
+    return true;
 }
 
-void BooksManager::importBook(const char *isbn, long long quantity) {
+bool BooksManager::importBook(const char *isbn, long long quantity) {
     long long index = findIndex(isbn);
     if (index == NULL_BOOK) {
-        throw Error("book not found");
+        return false;
     }
     Book book{};
     book_dat_.get(index, book);
     book.stock += quantity;
     book_dat_.update(index, book);
+    return true;
 }
 
-void BooksManager::buyBook(const char *isbn, long long quantity) {
+int BooksManager::buyBook(const char *isbn, long long quantity) {
     long long index = findIndex(isbn);
     if (index == NULL_BOOK) {
-        throw Error("book not found");
+        return 0;
     }
     Book book{};
     book_dat_.get(index, book);
     if (book.stock < quantity) {
-        throw Error("understock");
+        return -1;
     }
     book.stock -= quantity;
     book_dat_.update(index, book);
+    return 1;
 }
     
 void BooksManager::showByISBN(const char *isbn) const {

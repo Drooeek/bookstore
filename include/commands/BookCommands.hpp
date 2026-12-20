@@ -1,6 +1,5 @@
 #pragma once
 
-#include <stack>
 #include "../manager/BooksManager.hpp"
 #include "../manager/LogsManager.hpp"
 
@@ -8,13 +7,13 @@ enum class BookCommandType {
     SHOW, BUY, SELECT, MODIFY, IMPORT
 };
 
-enum BookMask : unsigned int {
-    ISBN     = 1u << 0,
-    NAME     = 1u << 1,
-    AUTHOR   = 1u << 2,
-    KEYWORD  = 1u << 3,
-    QUANTITY = 1u << 4,
-    PRICE    = 1u << 5
+namespace BookMask {
+    constexpr unsigned int ISBN     = 1u << 0;
+    constexpr unsigned int NAME     = 1u << 1;
+    constexpr unsigned int AUTHOR   = 1u << 2;
+    constexpr unsigned int KEYWORD  = 1u << 3;
+    constexpr unsigned int QUANTITY = 1u << 4;
+    constexpr unsigned int PRICE    = 1u << 5;
 };
 
 struct BookCommand {
@@ -31,8 +30,8 @@ struct BookCommand {
 
 class BookCommands {
 public:
-    bool execute(const BookCommand &command,
-                 std::stack<LoginFrame> &login_stack,
+    void execute(const BookCommand &command,
+                 LoginStack &login_stack,
                  BooksManager &books_manager,
                  LogsManager &logs_manager);
 };

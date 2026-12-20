@@ -1,6 +1,5 @@
 #pragma once
 
-#include <stack>
 #include "../manager/LogsManager.hpp"
 
 enum class LogCommandType : int {
@@ -17,7 +16,7 @@ struct LogCommand {
 
 class LogCommands {
 public:
-    bool execute(const LogCommand &command,
-                 std::stack<LoginFrame> &login_stack,
+    void execute(const LogCommand &command,
+                 LoginStack &login_stack,
                  LogsManager &logs_manager);
 };

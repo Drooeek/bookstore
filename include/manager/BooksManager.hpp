@@ -23,9 +23,9 @@ public:
     ~BooksManager();
 
     void selectBook(const char *isbn); // isbn 不存在时创建图书
-    void modifyBook(const char *isbn, const Book& new_book);
-    void importBook(const char *isbn, long long quantity);
-    void buyBook(const char *isbn, long long quantity);
+    bool modifyBook(const char *isbn, const Book& new_book);
+    bool importBook(const char *isbn, long long quantity);
+    int buyBook(const char *isbn, long long quantity); // 1 成功 0 图书不存在 -1 库存不足 
     
     void showByISBN(const char *isbn) const;
     void showByName(const char *name) const;

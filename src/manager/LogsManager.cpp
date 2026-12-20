@@ -21,6 +21,7 @@ void LogsManager::printFinance(const FinanceRecord& record) const {
                   << " books with ISBN: " << record.isbn << '\n';    
     }
 }
+
 void LogsManager::printOperation(const OperationRecord& record) const {
     std::cout << record.userid << ": " << record.detail << '\n';
 }
@@ -28,6 +29,7 @@ void LogsManager::printOperation(const OperationRecord& record) const {
 void LogsManager::appendFinance(const FinanceRecord &record) {
     finance_dat_.append(record);
 }
+
 void LogsManager::appendOperation(const OperationRecord &record) {
     long long index = operation_dat_.append(record);
     if (record.is_work) {
@@ -59,6 +61,7 @@ void LogsManager::showLastFinance(long long count) const {
     std::cout << '+' << Utils::amountToString(income)
               << '-' << Utils::amountToString(outcome) << '\n';
 }
+
 void LogsManager::showAllFinance() const {
     long long total_count = finance_dat_.size();
     long long income = 0;
@@ -72,6 +75,7 @@ void LogsManager::showAllFinance() const {
     std::cout << '+' << Utils::amountToString(income)
               << '-' << Utils::amountToString(outcome) << '\n';
 }
+
 void LogsManager::reportOperation() const {
     long long total_count = operation_dat_.size();
     if (total_count == 0) {
@@ -97,6 +101,7 @@ void LogsManager::reportFinance() const {
         printFinance(record);
     }
 }
+
 void LogsManager::reportEmployee() const {
     bool empty = true;
     std::string last_user;
