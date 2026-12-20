@@ -1,0 +1,139 @@
+#include "../../include/commands/BookCommands.hpp"
+#include "../../include/utils/Error.hpp"
+#include <cstdio>
+#include <cstring>
+
+void BookCommands::execute(const BookCommand &command,
+                           LoginStack &login_stack,
+                           BooksManager &books_manager,
+                           LogsManager &logs_manager) {
+    LoginFrame current_user{};
+    if (!login_stack.empty()) {
+        current_user = login_stack.top(); 
+    }
+
+    switch (command.type) {
+        case BookCommandType::SHOW : {
+            if (current_user.privilege < 1) {
+                throw Error("permission denied");
+            }
+
+            if (command.mask & BookMask::ISBN) {
+                books_manager.showByISBN(command.name);
+            } else if (command.mask & BookMask::NAME) {
+                books_manager.showByName(command.name);
+            } else if (command.mask & BookMask::AUTHOR) {
+                books_manager.showByAuthor(command.name);
+            } else if (command.mask & BookMask::KEYWORD) {
+                books_manager.showByKeyword(command.name);
+            } else {
+                books_manager.showAllBook();
+            }
+            break;
+        }
+        case BookCommandType::SELECT : {
+            if (current_user.privilege < 3) {
+                throw Error("permission denied");
+            }
+            books_manager.selectBook(command.isbn);
+            strcpy(current_user.selected_isbn, command.isbn);
+            current_user.has_selected = true;
+            login_stack.pop();
+            login_stack.push(current_user);
+            break;
+        }
+        case BookCommandType::BUY : {
+            if (current_user.privilege < 1) {
+                throw Error("permission denied");
+            }
+            Book book{};
+            if(!books_manager.findByISBN(command.isbn, book)) {
+                throw Error("book not found");
+            }
+            if (!books_manager.buyBook(command.isbn, command.quantity)) {
+                throw Error("understock");
+            }
+
+            OperationRecord operation_record{};
+            strcpy(operation_record.userid, current_user.userid);
+            strcpy(operation_record.operation, "buy");
+            sprintf(operation_record.detail, "isbn=%s|quantity=%lld",
+                    command.isbn, command.quantity);
+            logs_manager.appendOperation(operation_record);
+
+            FinanceRecord finance_record{};
+            finance_record.is_income = true;
+            finance_record.amount = book.price * command.quantity;
+            strcpy(finance_record.isbn, command.isbn);
+            finance_record.quantity = command.quantity;
+            logs_manager.appendFinance(finance_record);
+
+            break;
+        }
+        case BookCommandType::MODIFY : {
+            if (current_user.privilege < 3) {
+                throw Error("permission denied");
+            }
+            if (!current_user.has_selected) {
+                throw Error("no selected");
+            }
+            Book book;
+            books_manager.findByISBN(current_user.selected_isbn, book);
+            if (command.mask & BookMask::ISBN) {
+                if (strcmp(command.isbn, book.isbn) == 0) {
+                    throw Error("isbn unchanged");
+                }
+                strcpy(book.isbn, command.isbn);
+            }
+            if (command.mask & BookMask::NAME) {
+                strcpy(book.name, command.name);
+            }
+            if (command.mask & BookMask::AUTHOR) {
+                strcpy(book.author, command.author);
+            }
+            if (command.mask & BookMask::KEYWORD) {
+                strcpy(book.keyword, command.keyword);
+            }
+            if (command.mask & BookMask::PRICE) {
+                book.price = command.price;
+            }
+            books_manager.modifyBook(current_user.selected_isbn, book);
+
+            OperationRecord operation_record{};
+            strcpy(operation_record.userid, current_user.userid);
+            strcpy(operation_record.operation, "modify");
+            sprintf(operation_record.detail, "isbn=%s -> isbn=%s|name=%s|author=%s|keyword=\"%s\"|price=%lld",
+                    current_user.selected_isbn, book.isbn, book.name, book.author, book.keyword, book.price);
+            operation_record.is_work = true;
+            logs_manager.appendOperation(operation_record);
+
+            break;
+        }
+        case BookCommandType::IMPORT : {
+            if (current_user.privilege < 3) {
+                throw Error("permission denied");
+            }
+            if (!current_user.has_selected) {
+                throw Error("no selected");
+            }
+            books_manager.importBook(current_user.selected_isbn, command.quantity);
+
+            OperationRecord operation_record{};
+            strcpy(operation_record.userid, current_user.userid);
+            strcpy(operation_record.operation, "import");
+            sprintf(operation_record.detail, "isbn=%s|quantity=%lld",
+                    current_user.selected_isbn, command.quantity);
+            operation_record.is_work = true;
+            logs_manager.appendOperation(operation_record);
+
+            FinanceRecord finance_record{};
+            finance_record.is_income = false;
+            finance_record.amount = command.total_cost;
+            strcpy(finance_record.isbn, current_user.selected_isbn);
+            finance_record.quantity = command.quantity;
+            logs_manager.appendFinance(finance_record);
+            
+            break;
+        }
+    }
+}

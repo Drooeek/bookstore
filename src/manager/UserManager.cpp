@@ -13,9 +13,9 @@ void UsersManager::initalise() {
     if (findIndex("root") != NULL_ACCOUNT) return;
 
     Account root{};
-    std::strcpy(root.userid, "root");
-    std::strcpy(root.username, "root");
-    std::strcpy(root.password, "sjtu");
+    strcpy(root.userid, "root");
+    strcpy(root.username, "root");
+    strcpy(root.password, "sjtu");
     root.privilege = 7;
     addUser(root);
 }

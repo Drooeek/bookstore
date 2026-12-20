@@ -28,10 +28,18 @@ void BooksManager::printBook(const Book& book) const {
               << book.stock << '\n';
 }
 
+bool BooksManager::findByISBN(const char* isbn, Book &out) const {
+    std::vector<long long> index;
+    ISBN key(isbn);
+    book_idx_.find(key, index);
+    if (index.empty()) return NULL_BOOK;
+    else return index[0];
+}
+
 void BooksManager::selectBook(const char *isbn) {  // isbn 不存在时创建图书
     if (findIndex(isbn) == NULL_BOOK) {
         Book book{};
-        std::strcpy(book.isbn, isbn);
+        strcpy(book.isbn, isbn);
         long long index = book_dat_.append(book);
         ISBN key(isbn);
         book_idx_.insert(key, index);
@@ -96,19 +104,19 @@ bool BooksManager::importBook(const char *isbn, long long quantity) {
     return true;
 }
 
-int BooksManager::buyBook(const char *isbn, long long quantity) {
+bool BooksManager::buyBook(const char *isbn, long long quantity) {
     long long index = findIndex(isbn);
     if (index == NULL_BOOK) {
-        return 0;
+        return false;
     }
     Book book{};
     book_dat_.get(index, book);
     if (book.stock < quantity) {
-        return -1;
+        return false;
     }
     book.stock -= quantity;
     book_dat_.update(index, book);
-    return 1;
+    return true;
 }
     
 void BooksManager::showByISBN(const char *isbn) const {

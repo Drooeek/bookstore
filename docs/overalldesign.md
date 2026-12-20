@@ -382,46 +382,46 @@ struct LogCommand {
 struct UserID {
     char userid[31] = {};
     bool operator<(const UserID &o) const {
-        return std::strcmp(userid, o.userid) < 0;
+        return strcmp(userid, o.userid) < 0;
     }
     bool operator==(const UserID &o) const {
-        return std::strcmp(userid, o.userid) == 0;
+        return strcmp(userid, o.userid) == 0;
     }
 };
 struct ISBN {
     char isbn[21] = {};
     bool operator<(const ISBN &o) const {
-        return std::strcmp(isbn, o.isbn) < 0;
+        return strcmp(isbn, o.isbn) < 0;
     }
     bool operator==(const ISBN &o) const {
-        return std::strcmp(isbn, o.isbn) == 0;
+        return strcmp(isbn, o.isbn) == 0;
     }
 };
 struct Name {
     char name[61] = {};
     bool operator<(const Name &o) const {
-        return std::strcmp(name, o.name) < 0;
+        return strcmp(name, o.name) < 0;
     }
     bool operator==(const Name &o) const {
-        return std::strcmp(name, o.name) == 0;
+        return strcmp(name, o.name) == 0;
     }
 };
 struct Author {
     char author[61] = {};
     bool operator<(const Author &o) const {
-        return std::strcmp(author, o.author) < 0;
+        return strcmp(author, o.author) < 0;
     }
     bool operator==(const Author &o) const {
-        return std::strcmp(author, o.author) == 0;
+        return strcmp(author, o.author) == 0;
     }
 };
 struct Keyword {
     char keyword[61] = {};
     bool operator<(const Keyword &o) const {
-        return std::strcmp(keyword, o.keyword) < 0;
+        return strcmp(keyword, o.keyword) < 0;
     }
     bool operator==(const Keyword &o) const {
-        return std::strcmp(keyword, o.keyword) == 0;
+        return strcmp(keyword, o.keyword) == 0;
     }
 };
 

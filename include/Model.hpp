@@ -30,7 +30,7 @@ struct OperationRecord {
     char operation[11] = {};
     char userid[31]    = {};
     bool is_work       = false;
-    char detail[256]   = {};
+    char detail[301]   = {};
 };
 
 struct LoginFrame {

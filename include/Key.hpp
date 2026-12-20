@@ -5,65 +5,65 @@
 struct UserID {
     char userid[31] = {};
     bool operator<(const UserID &o) const {
-        return std::strcmp(userid, o.userid) < 0;
+        return strcmp(userid, o.userid) < 0;
     }
     bool operator==(const UserID &o) const {
-        return std::strcmp(userid, o.userid) == 0;
+        return strcmp(userid, o.userid) == 0;
     }
 
     UserID(const char* src) {
-        std::strcpy(userid, src);
+        strcpy(userid, src);
     }
 };
 struct ISBN {
     char isbn[21] = {};
     bool operator<(const ISBN &o) const {
-        return std::strcmp(isbn, o.isbn) < 0;
+        return strcmp(isbn, o.isbn) < 0;
     }
     bool operator==(const ISBN &o) const {
-        return std::strcmp(isbn, o.isbn) == 0;
+        return strcmp(isbn, o.isbn) == 0;
     }
 
     ISBN(const char* src) {
-        std::strcpy(isbn, src);
+        strcpy(isbn, src);
     }
 };
 struct Name {
     char name[61] = {};
     bool operator<(const Name &o) const {
-        return std::strcmp(name, o.name) < 0;
+        return strcmp(name, o.name) < 0;
     }
     bool operator==(const Name &o) const {
-        return std::strcmp(name, o.name) == 0;
+        return strcmp(name, o.name) == 0;
     }
 
     Name(const char* src) {
-        std::strcpy(name, src);
+        strcpy(name, src);
     }
 };
 struct Author {
     char author[61] = {};
     bool operator<(const Author &o) const {
-        return std::strcmp(author, o.author) < 0;
+        return strcmp(author, o.author) < 0;
     }
     bool operator==(const Author &o) const {
-        return std::strcmp(author, o.author) == 0;
+        return strcmp(author, o.author) == 0;
     }
 
     Author(const char* src) {
-        std::strcpy(author, src);
+        strcpy(author, src);
     }
 };
 struct Keyword {
     char keyword[61] = {};
     bool operator<(const Keyword &o) const {
-        return std::strcmp(keyword, o.keyword) < 0;
+        return strcmp(keyword, o.keyword) < 0;
     }
     bool operator==(const Keyword &o) const {
-        return std::strcmp(keyword, o.keyword) == 0;
+        return strcmp(keyword, o.keyword) == 0;
     }
 
     Keyword(const char* src) {
-        std::strcpy(keyword, src);
+        strcpy(keyword, src);
     }
 };

@@ -4,9 +4,9 @@
 #include <cstring>
 
 void UserCommands::execute(const UserCommand &command,
-                 LoginStack &login_stack,
-                 UsersManager &users_manager,
-                 LogsManager &logs_manager) {
+                           LoginStack &login_stack,
+                           UsersManager &users_manager,
+                           LogsManager &logs_manager) {
     LoginFrame current_user{};
     if (!login_stack.empty()) {
         current_user = login_stack.top(); 
@@ -19,11 +19,11 @@ void UserCommands::execute(const UserCommand &command,
                 throw Error("user not found");
             }
             if (command.mask & UserMask::PASSWORD) {
-                if (std::strcmp(command.password, account.password) != 0) {
+                if (strcmp(command.password, account.password) != 0) {
                     throw Error("incorrect password");
                 }
                 LoginFrame loginer{};
-                std::strcpy(loginer.userid, account.userid);
+                strcpy(loginer.userid, account.userid);
                 loginer.privilege = account.privilege;
                 login_stack.push(loginer);
             } else {
@@ -31,7 +31,7 @@ void UserCommands::execute(const UserCommand &command,
                     throw Error("password required");
                 }
                 LoginFrame loginer{};
-                std::strcpy(loginer.userid, account.userid);
+                strcpy(loginer.userid, account.userid);
                 loginer.privilege = account.privilege;
                 login_stack.push(loginer);
             }
@@ -49,7 +49,7 @@ void UserCommands::execute(const UserCommand &command,
                 throw Error("no login account");
             }
             if (current_user.privilege < 1) {
-                throw Error("insufficient privilege");
+                throw Error("permission denied");
             }
             login_stack.pop();
 
@@ -81,14 +81,14 @@ void UserCommands::execute(const UserCommand &command,
         }
         case UserCommandType::PASSWD : {
             if (current_user.privilege < 1) {
-                throw Error("insufficient privilege");
+                throw Error("permission denied");
             }
             Account account{};
             if (!users_manager.findByUserID(command.userid, account)) {
                 throw Error("user not found");
             }
             if (command.mask & UserMask::PASSWORD) {
-                if (std::strcmp(command.password, account.password) != 0) {
+                if (strcmp(command.password, account.password) != 0) {
                     throw Error("incorrect password");
                 }
                 strcpy(account.password, command.new_password);
@@ -112,7 +112,7 @@ void UserCommands::execute(const UserCommand &command,
         }
         case UserCommandType::USERADD : {
             if (current_user.privilege < 3 || current_user.privilege <= command.privilege) {
-                throw Error("insufficient privilege");
+                throw Error("permission denied");
             }
             Account account{};
             strcpy(account.userid, command.userid);
@@ -134,7 +134,7 @@ void UserCommands::execute(const UserCommand &command,
         }
         case UserCommandType::DELETE : {
             if (current_user.privilege < 7) {
-                throw Error("insufficient privilege");
+                throw Error("permission denied");
             }
             if (login_stack.isLoggedIn(command.userid)) {
                 throw Error("user logging in");
