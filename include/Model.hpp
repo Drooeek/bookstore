@@ -26,29 +26,15 @@ struct FinanceRecord {
     long long quantity = 0;
 };
 
-enum class OperationType : int {
-    REGISTER,
-    SU,
-    LOGOUT,
-    PASSWD,
-    USERADD,
-    DELETE,
-    SELECT,
-    MODIFY,
-    IMPORT,
-    BUY,
-    SHOW,
-};
-
 struct OperationRecord {
-    OperationType operation_type = OperationType::REGISTER;
-    char userid[31]              = {};
-    bool is_work                 = false;
-    char detail[256]             = {};
+    char operation[11] = {};
+    char userid[31]    = {};
+    bool is_work       = false;
+    char detail[256]   = {};
 };
 
 struct LoginFrame {
-    char userid[31]        = {};
+    char userid[31]        = {".visitor"};
     int privilege          = 0;
     char selected_isbn[21] = {};
     bool has_selected      = false;

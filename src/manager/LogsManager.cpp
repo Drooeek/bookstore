@@ -1,5 +1,4 @@
 #include "../../include/manager/LogsManager.hpp"
-#include "../../include/utils/Error.hpp"
 #include "../../include/utils/Utils.hpp"
 
 #include <iostream>
@@ -23,7 +22,9 @@ void LogsManager::printFinance(const FinanceRecord& record) const {
 }
 
 void LogsManager::printOperation(const OperationRecord& record) const {
-    std::cout << record.userid << ": " << record.detail << '\n';
+    std::cout << record.userid << ": "
+              << record.operation << ' '
+              << record.detail << '\n';
 }
     
 void LogsManager::appendFinance(const FinanceRecord &record) {
@@ -38,17 +39,17 @@ void LogsManager::appendOperation(const OperationRecord &record) {
     }
 }
 
-void LogsManager::showLastFinance(long long count) const {
+bool LogsManager::showLastFinance(long long count) const {
     if (count < 0) {
-        throw Error("count < 0");
+        return false;
     }
     if (count == 0) {
         std::cout << '\n';
-        return;
+        return true;
     }
     long long total_count = finance_dat_.size();
     if (count > total_count) {
-        throw Error("count overload");
+        return false;
     }
     long long income = 0;
     long long outcome = 0;
@@ -60,6 +61,7 @@ void LogsManager::showLastFinance(long long count) const {
     }
     std::cout << '+' << Utils::amountToString(income)
               << '-' << Utils::amountToString(outcome) << '\n';
+    return true;
 }
 
 void LogsManager::showAllFinance() const {

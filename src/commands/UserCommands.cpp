@@ -1,15 +1,17 @@
 #include "../../include/commands/UserCommands.hpp"
 #include "../../include/utils/Error.hpp"
+#include <cstdio>
 #include <cstring>
 
 void UserCommands::execute(const UserCommand &command,
                  LoginStack &login_stack,
                  UsersManager &users_manager,
                  LogsManager &logs_manager) {
-    int current_privilege = 0;
+    LoginFrame current_user{};
     if (!login_stack.empty()) {
-        current_privilege = login_stack.top().privilege;
+        current_user = login_stack.top(); 
     }
+
     switch (command.type) {
         case UserCommandType::SU : {
             Account account{};
@@ -25,7 +27,7 @@ void UserCommands::execute(const UserCommand &command,
                 loginer.privilege = account.privilege;
                 login_stack.push(loginer);
             } else {
-                if (current_privilege <= account.privilege) {
+                if (current_user.privilege <= account.privilege) {
                     throw Error("password required");
                 }
                 LoginFrame loginer{};
@@ -33,16 +35,29 @@ void UserCommands::execute(const UserCommand &command,
                 loginer.privilege = account.privilege;
                 login_stack.push(loginer);
             }
+
+            OperationRecord record{};
+            strcpy(record.userid, current_user.userid);
+            strcpy(record.operation, "su");
+            sprintf(record.detail, "userid=%s", command.userid);
+            logs_manager.appendOperation(record);
+
             break;
         }
         case UserCommandType::LOGOUT : {
             if (login_stack.empty()) {
                 throw Error("no login account");
             }
-            if (current_privilege < 1) {
+            if (current_user.privilege < 1) {
                 throw Error("insufficient privilege");
             }
             login_stack.pop();
+
+            OperationRecord record{};
+            strcpy(record.userid, current_user.userid);
+            strcpy(record.operation, "logout");
+            logs_manager.appendOperation(record);
+
             break;
         }
         case UserCommandType::REGISTER : {
@@ -54,10 +69,18 @@ void UserCommands::execute(const UserCommand &command,
             if(!users_manager.addUser(account)) {
                 throw Error("user exists");
             }
+
+            OperationRecord record{};
+            strcpy(record.userid, current_user.userid);
+            strcpy(record.operation, "register");
+            sprintf(record.detail, "userid=%s|password=%s|username=%s",
+                    command.userid, command.password, command.username);
+            logs_manager.appendOperation(record);
+
             break;
         }
         case UserCommandType::PASSWD : {
-            if (current_privilege < 1) {
+            if (current_user.privilege < 1) {
                 throw Error("insufficient privilege");
             }
             Account account{};
@@ -71,16 +94,24 @@ void UserCommands::execute(const UserCommand &command,
                 strcpy(account.password, command.new_password);
                 users_manager.updateUser(account);
             } else {
-                if (current_privilege < 7) {
+                if (current_user.privilege < 7) {
                     throw Error("password required");
                 }
                 strcpy(account.password, command.new_password);
                 users_manager.updateUser(account);
             }
+
+            OperationRecord record{};
+            strcpy(record.userid, current_user.userid);
+            strcpy(record.operation, "passwd");
+            sprintf(record.detail, "userid=%s|newpassword=%s",
+                    command.userid, command.new_password);
+            logs_manager.appendOperation(record);
+
             break;
         }
         case UserCommandType::USERADD : {
-            if (current_privilege < 3 || current_privilege <= command.privilege) {
+            if (current_user.privilege < 3 || current_user.privilege <= command.privilege) {
                 throw Error("insufficient privilege");
             }
             Account account{};
@@ -91,10 +122,18 @@ void UserCommands::execute(const UserCommand &command,
             if(!users_manager.addUser(account)) {
                 throw Error("user exists");
             }
+
+            OperationRecord record{};
+            strcpy(record.userid, current_user.userid);
+            strcpy(record.operation, "useradd");
+            sprintf(record.detail, "userid=%s|password=%s|privilege=%d|username=%s",
+                    command.userid, command.password, command.privilege, command.username);
+            logs_manager.appendOperation(record);
+
             break;            
         }
         case UserCommandType::DELETE : {
-            if (current_privilege < 7) {
+            if (current_user.privilege < 7) {
                 throw Error("insufficient privilege");
             }
             if (login_stack.isLoggedIn(command.userid)) {
@@ -103,7 +142,14 @@ void UserCommands::execute(const UserCommand &command,
             if (!users_manager.removeUser(command.userid)) {
                 throw Error("user not found");
             }
-            break; 
+
+            OperationRecord record{};
+            strcpy(record.userid, current_user.userid);
+            strcpy(record.operation, "delete");
+            sprintf(record.detail, "userid=%s", command.userid);
+            logs_manager.appendOperation(record);
+
+            break;
         }
     }
 }

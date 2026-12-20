@@ -1,5 +1,4 @@
 #include "../../include/manager/UsersManager.hpp"
-#include "../../include/utils/Error.hpp"
 #include <vector>
 
 UsersManager::UsersManager() 

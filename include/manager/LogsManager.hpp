@@ -21,7 +21,7 @@ public:
     void appendFinance(const FinanceRecord &record);
     void appendOperation(const OperationRecord &record);
 
-    void showLastFinance(long long count) const;
+    bool showLastFinance(long long count) const;
     void showAllFinance() const;
 
     void reportOperation() const;

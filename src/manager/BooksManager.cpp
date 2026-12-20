@@ -1,5 +1,4 @@
 #include "../../include/manager/BooksManager.hpp"
-#include "../../include/utils/Error.hpp"
 #include "../../include/utils/Utils.hpp"
 #include <cstring>
 #include <vector>
