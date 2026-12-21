@@ -21,7 +21,7 @@ long long BooksManager::findIndex(const char *isbn) const {
 
 void BooksManager::printBook(const Book& book) const {
     std::cout << book.isbn << '\t'
-              << book.name << '\t'
+              << book.bookname << '\t'
               << book.author << '\t'
               << book.keyword << '\t'
               << book.price << '\t'
@@ -63,11 +63,11 @@ bool BooksManager::modifyBook(const char *isbn, const Book& new_book) {
     long long new_index = book_dat_.append(new_book);
     book_idx_.insert(new_isbn, new_index);
 
-    Name old_name(old_book.name);
-    Name new_name(new_book.name);
-    if (!(old_isbn == new_isbn) || !(old_name == new_name)) {
-        name_idx_.erase(old_name, old_isbn);
-        name_idx_.insert(new_name, new_isbn);
+    BookName old_bookname(old_book.bookname);
+    BookName new_bookname(new_book.bookname);
+    if (!(old_isbn == new_isbn) || !(old_bookname == new_bookname)) {
+        name_idx_.erase(old_bookname, old_isbn);
+        name_idx_.insert(new_bookname, new_isbn);
     }
 
     Author old_author(old_book.author);
@@ -130,9 +130,9 @@ void BooksManager::showByISBN(const char *isbn) const {
     printBook(book);
 }
 
-void BooksManager::showByName(const char *name) const {
+void BooksManager::showByBookName(const char *name) const {
     std::vector<ISBN> isbns;
-    Name key_name(name);
+    BookName key_name(name);
     name_idx_.find(key_name, isbns);
 
     if (isbns.empty()) {

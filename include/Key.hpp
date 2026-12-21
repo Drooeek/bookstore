@@ -28,17 +28,17 @@ struct ISBN {
         strcpy(isbn, src);
     }
 };
-struct Name {
-    char name[61] = {};
-    bool operator<(const Name &o) const {
-        return strcmp(name, o.name) < 0;
+struct BookName {
+    char bookname[61] = {};
+    bool operator<(const BookName &o) const {
+        return strcmp(bookname, o.bookname) < 0;
     }
-    bool operator==(const Name &o) const {
-        return strcmp(name, o.name) == 0;
+    bool operator==(const BookName &o) const {
+        return strcmp(bookname, o.bookname) == 0;
     }
 
-    Name(const char* src) {
-        strcpy(name, src);
+    BookName(const char* src) {
+        strcpy(bookname, src);
     }
 };
 struct Author {

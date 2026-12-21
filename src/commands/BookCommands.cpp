@@ -21,7 +21,7 @@ void BookCommands::execute(const BookCommand &command,
             if (command.mask & BookMask::ISBN) {
                 books_manager.showByISBN(command.name);
             } else if (command.mask & BookMask::NAME) {
-                books_manager.showByName(command.name);
+                books_manager.showByBookName(command.name);
             } else if (command.mask & BookMask::AUTHOR) {
                 books_manager.showByAuthor(command.name);
             } else if (command.mask & BookMask::KEYWORD) {
@@ -86,7 +86,7 @@ void BookCommands::execute(const BookCommand &command,
                 strcpy(book.isbn, command.isbn);
             }
             if (command.mask & BookMask::NAME) {
-                strcpy(book.name, command.name);
+                strcpy(book.bookname, command.name);
             }
             if (command.mask & BookMask::AUTHOR) {
                 strcpy(book.author, command.author);
@@ -103,7 +103,7 @@ void BookCommands::execute(const BookCommand &command,
             strcpy(operation_record.userid, current_user.userid);
             strcpy(operation_record.operation, "modify");
             sprintf(operation_record.detail, "isbn=%s -> isbn=%s|name=%s|author=%s|keyword=\"%s\"|price=%lld",
-                    current_user.selected_isbn, book.isbn, book.name, book.author, book.keyword, book.price);
+                    current_user.selected_isbn, book.isbn, book.bookname, book.author, book.keyword, book.price);
             operation_record.is_work = true;
             logs_manager.appendOperation(operation_record);
 

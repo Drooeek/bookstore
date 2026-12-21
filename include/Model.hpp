@@ -12,7 +12,7 @@ struct Account {
 
 struct Book {
     char isbn[21]     = {};
-    char name[61]     = {};
+    char bookname[61]     = {};
     char author[61]   = {};
     char keyword[61]  = {};
     long long price   = 0;
