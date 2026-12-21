@@ -9,9 +9,14 @@ enum class LogCommandType : int {
     REPORT_EMPLOYEE
 };
 
+namespace LogMask {
+    const unsigned int COUNT = 1u << 0;
+}
+
 struct LogCommand {
+    unsigned int mask    = 0;
     LogCommandType type  = LogCommandType::SHOW_FINANCE;
-    long long count      = 0;   // -1 表示全部
+    long long count      = 0;
 };
 
 class LogCommands {

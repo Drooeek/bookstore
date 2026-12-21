@@ -1,0 +1,37 @@
+#include "../../include/commands/LogCommands.hpp"
+#include "../../include/utils/Error.hpp"
+
+void LogCommands::execute(const LogCommand &command,
+                          LoginStack &login_stack,
+                          LogsManager &logs_manager) {
+    LoginFrame current_user{};
+    if (!login_stack.empty()) {
+        current_user = login_stack.top(); 
+    }
+    if (current_user.privilege < 7) {
+        throw Error("permission denied");
+    }
+
+    switch (command.type) {
+        case LogCommandType::SHOW_FINANCE : {
+            if (command.mask & LogMask::COUNT) {
+                logs_manager.showLastFinance(command.count);
+            } else {
+                logs_manager.showAllFinance();
+            }
+            break;
+        }
+        case LogCommandType::REPORT_FINANCE : {
+            logs_manager.reportFinance();
+            break;
+        }
+        case LogCommandType::REPORT_EMPLOYEE : {
+            logs_manager.reportEmployee();
+            break;
+        }
+        case LogCommandType::LOG : {
+            logs_manager.reportOperation();
+            break;
+        }
+    }
+}
