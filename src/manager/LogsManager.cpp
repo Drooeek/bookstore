@@ -1,5 +1,6 @@
 #include "../../include/manager/LogsManager.hpp"
 #include "../../include/utils/Utils.hpp"
+#include "Key.hpp"
 
 #include <iostream>
  
@@ -108,8 +109,8 @@ void LogsManager::reportEmployee() const {
     bool empty = true;
     std::string last_user;
 
-    operation_idx_.traverseEntry([&](const char* userid, long long index) {
-        std::string current_user(userid);
+    operation_idx_.traverseEntry([&](UserID &key, long long index) {
+        std::string current_user(key.userid);
 
         if (current_user != last_user) {
                 std::cout << "------------------------------\n";

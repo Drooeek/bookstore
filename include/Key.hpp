@@ -11,6 +11,7 @@ struct UserID {
         return strcmp(userid, o.userid) == 0;
     }
 
+    UserID() = default;
     UserID(const char* src) {
         strcpy(userid, src);
     }
@@ -24,6 +25,7 @@ struct ISBN {
         return strcmp(isbn, o.isbn) == 0;
     }
 
+    ISBN() = default;
     ISBN(const char* src) {
         strcpy(isbn, src);
     }
@@ -37,6 +39,7 @@ struct BookName {
         return strcmp(bookname, o.bookname) == 0;
     }
 
+    BookName() = default;
     BookName(const char* src) {
         strcpy(bookname, src);
     }
@@ -50,6 +53,7 @@ struct Author {
         return strcmp(author, o.author) == 0;
     }
 
+    Author() = default;
     Author(const char* src) {
         strcpy(author, src);
     }
@@ -63,6 +67,7 @@ struct Keyword {
         return strcmp(keyword, o.keyword) == 0;
     }
 
+    Keyword() = default;
     Keyword(const char* src) {
         strcpy(keyword, src);
     }

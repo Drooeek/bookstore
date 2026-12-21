@@ -33,7 +33,7 @@ private:
         return (long long)(sizeof(Meta)) + block_index * BLOCK_SIZE;
     }
 
-    void validIndex(long long block_index) const {
+    bool validIndex(long long block_index) const {
         return (block_index >= 0 && block_index <= meta_.block_count);
     }
 

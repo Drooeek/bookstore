@@ -117,7 +117,7 @@ public:
             if (q == nullptr) word.assign(p);
             else word.assign(p, q);
             
-            if (!callback(word)) return;
+            callback(word);
             if (q == nullptr) return;
 
             p = q + 1;
