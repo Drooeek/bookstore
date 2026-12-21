@@ -14,14 +14,14 @@ namespace LogMask {
 }
 
 struct LogCommand {
-    unsigned int mask    = 0;
     LogCommandType type  = LogCommandType::SHOW_FINANCE;
+    unsigned int mask    = 0;
     long long count      = 0;
 };
 
 class LogCommands {
 public:
-    void execute(const LogCommand &command,
-                 LoginStack &login_stack,
-                 LogsManager &logs_manager);
+    static void execute(const LogCommand &command,
+                        LoginStack &login_stack,
+                        LogsManager &logs_manager);
 };

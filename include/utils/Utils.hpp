@@ -195,19 +195,6 @@ public:
              + static_cast<char>('0' + fraction / 10)
              + static_cast<char>('0' + fraction % 10);
     }
-    
-    static std::string trim(const std::string &s) {
-        std::size_t left = 0;
-        while (left < s.size() && s[left] == ' ') {
-            ++left;
-        }
-
-        std::size_t right = s.size();
-        while (right > left && s[right - 1] == ' ') {
-            --right;
-        }
-        return s.substr(left, right - left);
-    }
 
     static std::vector<std::string> split(std::string &line) {
         std::vector<std::string> tokens;

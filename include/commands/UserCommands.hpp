@@ -28,7 +28,7 @@ struct UserCommand {
 
 class UserCommands {
 public:
-    void execute(const UserCommand &command,
+    static void execute(const UserCommand &command,
                  LoginStack &login_stack,
                  UsersManager &users_manager,
                  LogsManager &logs_manager);
