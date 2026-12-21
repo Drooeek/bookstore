@@ -2,7 +2,6 @@
 #include "../../include/utils/Utils.hpp"
 #include "../../include/utils/DataPath.hpp"
 #include "Key.hpp"
-
 #include <iostream>
  
 LogsManager::LogsManager()

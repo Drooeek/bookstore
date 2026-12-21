@@ -9,6 +9,7 @@
 BooksManager::BooksManager()
     : book_dat_(dataPath("book.dat")),
       book_idx_(dataPath("isbn.idx")),
+      name_idx_(dataPath("name.idx")),
       author_idx_(dataPath("author.idx")),
       keyword_idx_(dataPath("keyword.idx")) {}
 BooksManager::~BooksManager() = default;
