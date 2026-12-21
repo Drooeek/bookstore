@@ -18,10 +18,7 @@ int main() {
     UsersManager users_manager;
     BooksManager books_manager;
     LogsManager logs_manager;
-    users_manager.clear();
-    books_manager.clear();
-    logs_manager.clear();
-    
+
     LoginStack login_stack;
 
     std::string line;
@@ -93,7 +90,7 @@ int main() {
             }
         }
         catch (const Error &error) {
-            std::cout << error.message() << '\n';
+            std::cout << "Invalid" << '\n';
         }
     }
     
