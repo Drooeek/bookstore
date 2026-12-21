@@ -2,9 +2,8 @@
 
 #include <string>
 #include "../commands/BookCommands.hpp"
-#include "../utils/Utils.hpp"
 
 class BookParser {
 public:
-    bool parse(const std::string &line, BookCommand &command);
+    static void parse(const std::vector<std::string> &tokens, BookCommand &command);
 };

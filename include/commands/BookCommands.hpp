@@ -30,8 +30,8 @@ struct BookCommand {
 
 class BookCommands {
 public:
-    void execute(const BookCommand &command,
-                 LoginStack &login_stack,
-                 BooksManager &books_manager,
-                 LogsManager &logs_manager);
+    static void execute(const BookCommand &command,
+                        LoginStack &login_stack,
+                        BooksManager &books_manager,
+                        LogsManager &logs_manager);
 };

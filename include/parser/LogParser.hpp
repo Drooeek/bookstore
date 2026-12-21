@@ -2,9 +2,8 @@
 
 #include <string>
 #include "../commands/LogCommands.hpp"
-#include "../utils/Utils.hpp"
 
 class LogParser {
 public:
-    bool parse(const std::string &line, LogCommand &command);
+    static void parse(const std::vector<std::string> &tokens, LogCommand &command);
 };
