@@ -1,14 +1,16 @@
 #include "../../include/manager/BooksManager.hpp"
 #include "../../include/utils/Utils.hpp"
+#include "../../include/utils/DataPath.hpp"
 #include <cstring>
 #include <vector>
 #include <iostream>
 
+
 BooksManager::BooksManager()
-    : book_dat_("book.dat"),
-      book_idx_("isbn.idx"),
-      author_idx_("author.idx"),
-      keyword_idx_("keyword.idx") {}
+    : book_dat_(dataPath("book.dat")),
+      book_idx_(dataPath("isbn.idx")),
+      author_idx_(dataPath("author.idx")),
+      keyword_idx_(dataPath("keyword.idx")) {}
 BooksManager::~BooksManager() = default;
 
 long long BooksManager::findIndex(const char *isbn) const {

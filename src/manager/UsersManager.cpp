@@ -1,9 +1,10 @@
 #include "../../include/manager/UsersManager.hpp"
+#include "../../include/utils/DataPath.hpp"
 #include <vector>
 
 UsersManager::UsersManager() 
-    : users_dat_("users.dat"),
-      users_idx_("users.idx")
+    : users_dat_(dataPath("users.dat")),
+      users_idx_(dataPath("users.idx"))
 {
     initalise();
 }

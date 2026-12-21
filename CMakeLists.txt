@@ -30,3 +30,8 @@ set(SOURCES
 
 # 创建可执行文件
 add_executable(code ${SOURCES})
+
+# 设定数据文件路径
+set(DATA_DIR "${CMAKE_CURRENT_SOURCE_DIR}/data")
+file(MAKE_DIRECTORY "${DATA_DIR}")
+target_compile_definitions(code PRIVATE DATA_DIR="${DATA_DIR}")

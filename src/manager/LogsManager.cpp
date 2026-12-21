@@ -1,13 +1,14 @@
 #include "../../include/manager/LogsManager.hpp"
 #include "../../include/utils/Utils.hpp"
+#include "../../include/utils/DataPath.hpp"
 #include "Key.hpp"
 
 #include <iostream>
  
 LogsManager::LogsManager()
-    : finance_dat_("finance.dat"),
-      operation_dat_("operation.dat"),
-      operation_idx_("operation.idx") {}
+    : finance_dat_(dataPath("finance.dat")),
+      operation_dat_(dataPath("operation.dat")),
+      operation_idx_(dataPath("operation.idx")) {}
 LogsManager::~LogsManager() = default;
 
 void LogsManager::printFinance(const FinanceRecord& record) const {
