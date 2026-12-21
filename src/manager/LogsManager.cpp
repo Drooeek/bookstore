@@ -10,6 +10,12 @@ LogsManager::LogsManager()
       operation_idx_(dataPath("operation.idx")) {}
 LogsManager::~LogsManager() = default;
 
+void LogsManager::clear() {
+    finance_dat_.clear();
+    operation_dat_.clear();
+    operation_idx_.clear();
+}
+
 void LogsManager::printFinance(const FinanceRecord& record) const {
     if (record.is_income) {
         std::cout << "earn $" << Utils::amountToString(record.amount)

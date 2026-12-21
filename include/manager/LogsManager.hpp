@@ -27,4 +27,6 @@ public:
     void reportOperation() const;
     void reportFinance() const;
     void reportEmployee() const;
+
+    void clear();
 };

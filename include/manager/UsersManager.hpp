@@ -24,4 +24,6 @@ public:
     bool addUser(const Account &account);
     bool updateUser(const Account &account);
     bool removeUser(const char *userid);
+
+    void clear();
 };

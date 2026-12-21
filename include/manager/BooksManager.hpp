@@ -34,5 +34,7 @@ public:
     void showByAuthor(const char *author) const;
     void showByKeyword(const char *keyword) const;
     void showAllBook() const;
+
+    void clear();
 };
 

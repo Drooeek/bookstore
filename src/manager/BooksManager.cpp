@@ -15,6 +15,14 @@ BooksManager::BooksManager()
       keyword_idx_(dataPath("keyword.idx")) {}
 BooksManager::~BooksManager() = default;
 
+void BooksManager::clear() {
+    book_dat_.clear();
+    book_idx_.clear();
+    name_idx_.clear();
+    author_idx_.clear();
+    keyword_idx_.clear();
+}
+
 long long BooksManager::findIndex(const char *isbn) const {
     std::vector<long long> index;
     ISBN key(isbn);

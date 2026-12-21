@@ -10,6 +10,12 @@ UsersManager::UsersManager()
 }
 UsersManager::~UsersManager() = default;
 
+void UsersManager::clear() {
+    users_dat_.clear();
+    users_idx_.clear();
+    initalise();
+}
+
 void UsersManager::initalise() {
     if (findIndex("root") != NULL_ACCOUNT) return;
 
