@@ -1,5 +1,7 @@
 # 编译产物
 build/
+testcases/
+test_output/
 cmake-build-*/
 *.o
 *.a

@@ -91,9 +91,6 @@ int main() {
         catch (const Error &) {
             std::cout << "Invalid\n";
         }
-        catch (...) {
-            std::cout << "Invalid\n";
-        }
     }
     
     return 0;
