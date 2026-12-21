@@ -33,6 +33,17 @@ int main() {
         try {
             if (op == "quit" || op == "exit") break;
 
+            if (op == "show" && tokens.size() >= 2 && tokens[1] == "finance") {
+                LogCommand command;
+                LogParser::parse(tokens, command);
+                LogCommands::execute(
+                    command,
+                    login_stack,
+                    logs_manager
+                );
+                continue;
+            }
+
             if (op == "su" ||
                 op == "logout" ||
                 op == "register" ||
@@ -49,7 +60,8 @@ int main() {
                     logs_manager
                 );
             }
-            else if ( op == "buy" ||
+            else if (op == "show" ||
+                     op == "buy" ||
                      op == "select" ||
                      op == "modify" ||
                      op == "import") {
@@ -62,26 +74,6 @@ int main() {
                     books_manager,
                     logs_manager
                 );
-            }
-            else if (op == "show") {
-                if (tokens.size() > 1 && tokens[1] == "finance") {
-                    LogCommand command;
-                    LogParser::parse(tokens, command);
-                    LogCommands::execute(
-                        command,
-                        login_stack,
-                        logs_manager
-                    );
-                } else {
-                    BookCommand command;
-                    BookParser::parse(tokens, command);
-                    BookCommands::execute(
-                        command,
-                        login_stack,
-                        books_manager,
-                        logs_manager
-                    );
-                }
             }
             else if (op == "log" || op == "report") {
                 LogCommand command;

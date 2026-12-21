@@ -60,8 +60,8 @@ bool LogsManager::showLastFinance(long long count) const {
         if (record.is_income) income += record.amount;
         else outcome += record.amount;
     }
-    std::cout << '+' << Utils::amountToString(income)
-              << '-' << Utils::amountToString(outcome) << '\n';
+    std::cout << "+ " << Utils::amountToString(income)
+              << " - " << Utils::amountToString(outcome) << '\n';
     return true;
 }
 
@@ -75,8 +75,8 @@ void LogsManager::showAllFinance() const {
         if (record.is_income) income += record.amount;
         else outcome += record.amount;
     }
-    std::cout << '+' << Utils::amountToString(income)
-              << '-' << Utils::amountToString(outcome) << '\n';
+    std::cout << "+ " << Utils::amountToString(income)
+              << " - " << Utils::amountToString(outcome) << '\n';
 }
 
 void LogsManager::reportOperation() const {

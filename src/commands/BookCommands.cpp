@@ -1,7 +1,9 @@
 #include "../../include/commands/BookCommands.hpp"
 #include "../../include/utils/Error.hpp"
+#include "../../include/utils/Utils.hpp"
 #include <cstdio>
 #include <cstring>
+#include <iostream>
 
 void BookCommands::execute(const BookCommand &command,
                            LoginStack &login_stack,
@@ -68,6 +70,8 @@ void BookCommands::execute(const BookCommand &command,
             finance_record.quantity = command.quantity;
             logs_manager.appendFinance(finance_record);
 
+            std::cout << Utils::amountToString(finance_record.amount) << '\n';
+
             break;
         }
         case BookCommandType::MODIFY : {
@@ -77,11 +81,17 @@ void BookCommands::execute(const BookCommand &command,
             if (!current_user.has_selected) {
                 throw Error("no selected");
             }
-            Book book{};
+            Book book;
             books_manager.findByISBN(current_user.selected_isbn, book);
+            char old_isbn[21];
+            strcpy(old_isbn, current_user.selected_isbn);
             if (command.mask & BookMask::ISBN) {
                 if (strcmp(command.isbn, book.isbn) == 0) {
                     throw Error("isbn unchanged");
+                }
+                Book dup{};
+                if (books_manager.findByISBN(command.isbn, dup)) {
+                    throw Error("isbn exists");
                 }
                 strcpy(book.isbn, command.isbn);
             }
@@ -99,19 +109,16 @@ void BookCommands::execute(const BookCommand &command,
             }
             books_manager.modifyBook(current_user.selected_isbn, book);
 
+            login_stack.renameSelected(old_isbn, book.isbn);
+
             OperationRecord operation_record{};
             strcpy(operation_record.userid, current_user.userid);
             strcpy(operation_record.operation, "modify");
             sprintf(operation_record.detail, "isbn=%s -> isbn=%s|name=%s|author=%s|keyword=\"%s\"|price=%lld",
-                    current_user.selected_isbn, book.isbn, book.bookname, book.author, book.keyword, book.price);
+                    old_isbn, book.isbn, book.bookname, book.author, book.keyword, book.price);
             operation_record.is_work = true;
             logs_manager.appendOperation(operation_record);
-            
-            if (command.mask & BookMask::ISBN) {
-                strcpy(current_user.selected_isbn, command.isbn);
-                login_stack.pop();
-                login_stack.push(current_user);
-            }
+
             break;
         }
         case BookCommandType::IMPORT : {
@@ -120,6 +127,9 @@ void BookCommands::execute(const BookCommand &command,
             }
             if (!current_user.has_selected) {
                 throw Error("no selected");
+            }
+            if (command.total_cost <= 0) {
+                throw Error("bad total cost");
             }
             books_manager.importBook(current_user.selected_isbn, command.quantity);
 

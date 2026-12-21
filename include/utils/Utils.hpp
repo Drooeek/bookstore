@@ -36,7 +36,7 @@ public:
 
     static bool validPrivilege(const std::string &s) {
         if (s.empty() || s.size() > 1) return false;
-        if (s[0] != '0' && s[0] != '1' && s[0] != '3' && s[0] != '7') return false;
+        if (s[0] != '1' && s[0] != '3' && s[0] != '7') return false;
         return true;
     }
 
@@ -133,6 +133,19 @@ public:
         }
         long long value = std::stoll(s);
         if (value > 2'147'483'647LL || value <= 0) return false;
+        out = value;
+        return true;
+    }
+
+    static bool validCount(const std::string &s, long long &out) {
+        if (s.empty() || s.size() > 10) return false;
+        for (char ch : s) {
+            if (ch < '0' || ch > '9') {
+                return false;
+            }
+        }
+        long long value = std::stoll(s);
+        if (value > 2'147'483'647LL) return false;
         out = value;
         return true;
     }

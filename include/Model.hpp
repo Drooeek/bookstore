@@ -67,4 +67,12 @@ public:
         }
         return false;
     }
+
+    void renameSelected(const char* old_isbn, const char* new_isbn) {
+        for (LoginFrame& loginer : login_stack_) {
+            if (loginer.has_selected && strcmp(loginer.selected_isbn, old_isbn) == 0) {
+                strcpy(loginer.selected_isbn, new_isbn);
+            }
+        }
+    }
 };

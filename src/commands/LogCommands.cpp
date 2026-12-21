@@ -15,7 +15,9 @@ void LogCommands::execute(const LogCommand &command,
     switch (command.type) {
         case LogCommandType::SHOW_FINANCE : {
             if (command.mask & LogMask::COUNT) {
-                logs_manager.showLastFinance(command.count);
+                if (!logs_manager.showLastFinance(command.count)) {
+                    throw Error("bad count");
+                }
             } else {
                 logs_manager.showAllFinance();
             }
