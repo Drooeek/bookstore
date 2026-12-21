@@ -176,10 +176,8 @@ Bookstore-2025/
 12. **Utils**   
 通用工具：
 - 字符串处理；
-- 空白过滤；
 - 字符合法校验；
-- 数字与浮点数格式化校验；
-- ...
+- 数字与浮点数格式化转换；
 
 ### 功能结构图
 
@@ -247,12 +245,14 @@ Bookstore-2025/
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
 | userid | `char[31]` | 操作用户 |
-| operation_type | `int` | 操作类型枚举 |
+| operation | `char[11]` | 操作类型枚举 |
 | detail | `char[256]` | 操作详情文本 |
 
 ## 6 类、结构体设计
 
-### 基础数据 结构体
+下面列举项目所定义的结构体、类及其公开接口：
+
+### 基础数据
 
 ```cpp
 // ========== Account ==========
@@ -271,9 +271,15 @@ struct Book {
     char name[61]     = {};
     char author[61]   = {};
     char keyword[61]  = {};
-    long long stock   = 0;
     long long price   = 0;
+    long long stock   = 0;
 };
+
+```
+
+### 日志
+
+```cpp
 
 // ========== Record ==========
 
@@ -284,97 +290,39 @@ struct FinanceRecord {
     long long quantity = 0;
 };
 
-enum class OperationType : int {
-    REGISTER,
-    SU,
-    LOGOUT,
-    PASSWD,
-    USERADD,
-    DELETE,
-    SELECT,
-    MODIFY,
-    IMPORT,
-    BUY,
-    SHOW,
-};
-
 struct OperationRecord {
-    OperationType operation_type = OperationType::REGISTER;
-    char userid[31]              = {};
-    char detail[256]             = {};
-};
-
-// ========== LoginFrame ==========
-
-struct LoginFrame {
-    char userid[31]        = {};
-    int privilege          = 0;
-    char selected_isbn[21] = {};
-};
-
-// ========== UserCommand ==========
-
-enum class UserCommandType : int {
-    SU,
-    LOGOUT,
-    REGISTER,
-    PASSWD,
-    USERADD,
-    DELETE
-};
-
-struct UserCommand {
-    UserCommandType type   = UserCommandType::SU;
-    char userid[31]        = {};
-    char password[31]      = {};
-    char new_password[31]  = {};
-    char username[31]      = {};
-    int privilege          = 0;
-};
-
-// ========== BookCommand ==========
-
-enum class BookCommandType {
-    SHOW, BUY, SELECT, MODIFY, IMPORT
-};
-
-enum BookMask : unsigned int {
-    ISBN     = 1u << 0,
-    NAME     = 1u << 1,
-    AUTHOR   = 1u << 2,
-    KEYWORD  = 1u << 3,
-    QUANTITY = 1u << 4,
-    PRICE    = 1u << 5
-};
-
-struct BookCommand {
-    BookCommandType type  = BookCommandType::SHOW;
-    unsigned int mask    = 0;
-    char isbn[21]        = {};
-    char name[61]        = {};
-    char author[61]      = {};
-    char keyword[61]     = {};
-    long long quantity   = 0;
-    long long price      = 0;
-    long long total_cost = 0;
-};
-
-// ========== LogCommand ==========
-
-enum class LogCommandType : int {
-    SHOW_FINANCE,
-    LOG,
-    REPORT_FINANCE,
-    REPORT_EMPLOYEE
-};
-
-struct LogCommand {
-    LogCommandType type  = LogCommandType::SHOW_FINANCE;
-    long long count      = 0;   // -1 表示全部
+    char operation[11] = {};
+    char userid[31]    = {};
+    bool is_work       = false;
+    char detail[301]   = {};
 };
 ```
 
-### 键值 结构体
+### 登录栈
+
+```cpp
+// ========== LoginFrame ==========
+
+struct LoginFrame {
+    char userid[31]        = {".visitor"};
+    int privilege          = 0;
+    char selected_isbn[21] = {};
+    bool has_selected      = false;
+};
+
+class LoginStack {
+public:
+    void push(const LoginFrame& frame);
+    void pop();
+    const LoginFrame& top() const;
+    bool empty() const;
+    bool isLoggedIn(const char* userid) const;
+    void renameSelected(const char* old_isbn, const char* new_isbn);
+};
+```
+
+
+### 键值
 
 ```cpp
 // ========== Key/Value ==========
@@ -427,77 +375,176 @@ struct Keyword {
 
 ```
 
-### Parser 类
+### 指令层
+
+```cpp
+// ========== UserCommand ==========
+
+enum class BookCommandType {
+    SHOW, BUY, SELECT, MODIFY, IMPORT
+};
+
+namespace BookMask {
+    constexpr unsigned int ISBN     = 1u << 0;
+    constexpr unsigned int NAME     = 1u << 1;
+    constexpr unsigned int AUTHOR   = 1u << 2;
+    constexpr unsigned int KEYWORD  = 1u << 3;
+    constexpr unsigned int QUANTITY = 1u << 4;
+    constexpr unsigned int PRICE    = 1u << 5;
+};
+
+struct BookCommand {
+    BookCommandType type  = BookCommandType::SHOW;
+    unsigned int mask    = 0;
+    char isbn[21]        = {};
+    char name[61]        = {};
+    char author[61]      = {};
+    char keyword[61]     = {};
+    long long quantity   = 0;
+    long long price      = 0;
+    long long total_cost = 0;
+};
+
+class BookCommands {
+public:
+    static void execute(const BookCommand &command,
+                        LoginStack &login_stack,
+                        BooksManager &books_manager,
+                        LogsManager &logs_manager);
+};
+
+// ========== BookCommand ==========
+
+enum class BookCommandType {
+    SHOW, BUY, SELECT, MODIFY, IMPORT
+};
+
+namespace BookMask {
+    constexpr unsigned int ISBN     = 1u << 0;
+    constexpr unsigned int NAME     = 1u << 1;
+    constexpr unsigned int AUTHOR   = 1u << 2;
+    constexpr unsigned int KEYWORD  = 1u << 3;
+    constexpr unsigned int QUANTITY = 1u << 4;
+    constexpr unsigned int PRICE    = 1u << 5;
+};
+
+struct BookCommand {
+    BookCommandType type  = BookCommandType::SHOW;
+    unsigned int mask    = 0;
+    char isbn[21]        = {};
+    char name[61]        = {};
+    char author[61]      = {};
+    char keyword[61]     = {};
+    long long quantity   = 0;
+    long long price      = 0;
+    long long total_cost = 0;
+};
+
+class BookCommands {
+public:
+    static void execute(const BookCommand &command,
+                        LoginStack &login_stack,
+                        BooksManager &books_manager,
+                        LogsManager &logs_manager);
+};
+
+// ========== LogCommand ==========
+
+enum class LogCommandType : int {
+    SHOW_FINANCE,
+    LOG,
+    REPORT_FINANCE,
+    REPORT_EMPLOYEE
+};
+
+namespace LogMask {
+    const unsigned int COUNT = 1u << 0;
+}
+
+struct LogCommand {
+    LogCommandType type  = LogCommandType::SHOW_FINANCE;
+    unsigned int mask    = 0;
+    long long count      = 0;
+};
+
+class LogCommands {
+public:
+    static void execute(const LogCommand &command,
+                        LoginStack &login_stack,
+                        LogsManager &logs_manager);
+};
+```
+
+### 解析层
 
 ```cpp
 // ========== UserParser ==========
 class UserParser {
 public:
-    bool parse(const std::string &line, UserCommand &command);
+    static void parse(const std::vector<std::string> &tokens, UserCommand &out);
 };
 
 // ========== BookParser ==========
 class BookParser {
 public:
-    bool parse(const std::string &line, BookCommand &command);
+    static void parse(const std::vector<std::string> &tokens, BookCommand &command);
 };
 
 // ========== LogParser ==========
 class LogParser {
 public:
-    bool parse(const std::string &line, LogCommand &command);
+    static void parse(const std::vector<std::string> &tokens, LogCommand &command);
 };
 ```
 
-### Commands 类
-
-```cpp
-// ========== UserCommands ==========
-class UserCommands {
-public:
-    bool execute(const UserCommand &command,
-                 std::stack<LoginFrame> &login_stack,
-                 UsersManager &users_manager,
-                 LogsManager &logs_manager);
-};
-
-// ========== BookCommands ==========
-class BookCommands {
-public:
-    bool execute(const BookCommand &command,
-                 std::stack<LoginFrame> &login_stack,
-                 BooksManager &books_manager,
-                 LogsManager &logs_manager);
-};
-
-// ========== LogCommands ==========
-class LogCommands {
-public:
-    bool execute(const LogCommand &command,
-                 std::stack<LoginFrame> &login_stack,
-                 LogsManager &logs_manager);
-};
-```
-
-### Manager 类
+### 管理层
 
 ```cpp
 // ========== UsersManager ==========
 class UsersManager {
 public:
+    bool findByUserID(const char *userid, Account &out) const;
 
+    bool addUser(const Account &account);
+    bool updateUser(const Account &account);
+    bool removeUser(const char *userid);
+
+    void clear();
 };
 
 // ========== BooksManager ==========
 class BooksManager {
 public:
+    bool findByISBN(const char* isbn, Book &out) const;
 
+    void selectBook(const char *isbn);
+    bool modifyBook(const char *isbn, const Book& new_book);
+    bool importBook(const char *isbn, long long quantity);
+    bool buyBook(const char *isbn, long long quantity);
+    
+    void showByISBN(const char *isbn) const;
+    void showByBookName(const char *name) const;
+    void showByAuthor(const char *author) const;
+    void showByKeyword(const char *keyword) const;
+    void showAllBook() const;
+
+    void clear();
 };
 
 // ========== LogsManager ==========
 class LogsManager {
 public:
+    void appendFinance(const FinanceRecord &record);
+    void appendOperation(const OperationRecord &record);
 
+    bool showLastFinance(long long count) const;
+    void showAllFinance() const;
+
+    void reportOperation() const;
+    void reportFinance() const;
+    void reportEmployee() const;
+
+    void clear();
 };
 ```
 
@@ -511,10 +558,10 @@ public:
     explicit RecordArray(const std::string& filename);
     long long append(const T& t);
     bool update(const long long index, const T& t);
-    bool get(const long long index, T& t);
+    bool get(const long long index, T& t) const;
     void erase(long long block_index);
     void clear();
-    long long size();
+    long long size() const;
 }
 
 // ========== UnrolledMap ==========
@@ -524,37 +571,52 @@ public:
     explicit UnrolledMap(const std::string& filename);
     bool insert(const Key& key, const Value& value);
     bool erase(const Key& key, const Value& value);
-    template<class Func>
     bool find(const Key& key, std::vector<Value> &out) const;
     template<class Func>
-    bool traverseValue(Func callback);
+    bool traverseValue(Func callback) const;
     template<class Func>
-    bool traverseEntry(Func callback);
+    bool traverseEntry(Func callback) const;
     void clear();
 }
 ```
 
-### Utils 类
+### 辅助类
 
 ```cpp
+#pragma once
+
+#include <string>
+#include <cstring>
+#include <vector>
+
 class Utils {
 public:
-    bool validUserId(const std::string &s);
-    bool validPassword(const std::string &s);
-    bool validNumber(const std::string &s);
-    std::string amountToString(long long amount);
-    long long amountToNum(std::string amount);
-    std::string trim(const std::string &s);
-};
+    static bool validUserId(const std::string &s);
+    static bool validPassword(const std::string &s);
+    static bool validUsername(const std::string &s);
+    static bool validPrivilege(const std::string &s);
+    static bool validISBN(const std::string &s);
+    static bool validBookName(const std::string &s);
+    static bool validAuthor(const std::string &s);
+    static bool validKeyword(const std::string &s);
+    static bool validSingleKeyword(const std::string &s);
+    template<class Func>
+    static void forEachKeyword(const char *s, Func callback);
+    static bool validQuantity(const std::string &s, long long &out);
+    static bool validCount(const std::string &s, long long &out);
+    static bool validMoney(const std::string &s, long long &out);
+    static std::string amountToString(long long amount);
+    static std::vector<std::string> split(std::string &line);
+}
 ```
 
-### Error 类
+### 错误类
 
 ```cpp
 class Error : public std::runtime_error {
-private:
-    std::string message_;
 public:
-    std::string message();
-};
+    explicit Error(std::string&& message);
+
+    const std::string& message() const noexcept;
+}
 ```
