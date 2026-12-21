@@ -1,6 +1,7 @@
 #include "../../include/manager/BooksManager.hpp"
 #include "../../include/utils/Utils.hpp"
 #include "../../include/utils/DataPath.hpp"
+#include "Key.hpp"
 #include <cstring>
 #include <vector>
 #include <iostream>
@@ -27,16 +28,15 @@ void BooksManager::printBook(const Book& book) const {
               << book.bookname << '\t'
               << book.author << '\t'
               << book.keyword << '\t'
-              << book.price << '\t'
+              << Utils::amountToString(book.price) << '\t'
               << book.stock << '\n';
 }
 
 bool BooksManager::findByISBN(const char* isbn, Book &out) const {
-    std::vector<long long> index;
-    ISBN key(isbn);
-    book_idx_.find(key, index);
-    if (index.empty()) return NULL_BOOK;
-    else return index[0];
+    long long index = findIndex(isbn);
+    if (index == NULL_BOOK) return false;
+    book_dat_.get(index, out);
+    return true;
 }
 
 void BooksManager::selectBook(const char *isbn) {  // isbn 不存在时创建图书
@@ -56,15 +56,13 @@ bool BooksManager::modifyBook(const char *isbn, const Book& new_book) {
     }
     Book old_book{};
     book_dat_.get(index, old_book);
+    book_dat_.update(index, new_book);
 
     ISBN old_isbn(old_book.isbn);
     ISBN new_isbn(new_book.isbn);
 
-    book_dat_.erase(index);
     book_idx_.erase(old_isbn, index);
-
-    long long new_index = book_dat_.append(new_book);
-    book_idx_.insert(new_isbn, new_index);
+    book_idx_.insert(new_isbn, index);
 
     BookName old_bookname(old_book.bookname);
     BookName new_bookname(new_book.bookname);
@@ -80,8 +78,8 @@ bool BooksManager::modifyBook(const char *isbn, const Book& new_book) {
         author_idx_.insert(new_author, new_isbn);
     }
 
-    Author old_keyword(old_book.keyword);
-    Author new_keyword(new_book.keyword);
+    Keyword old_keyword(old_book.keyword);
+    Keyword new_keyword(new_book.keyword);
     if (!(old_isbn == new_isbn) || !(old_keyword == new_keyword)) {
         Utils::forEachKeyword(old_book.keyword, [&](const std::string &word) {
             Keyword old_key(word.c_str());

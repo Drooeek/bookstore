@@ -18,8 +18,7 @@ void LogParser::parse(const std::vector<std::string> &tokens, LogCommand &out) {
 
         if (tokens.size() == 3) {
             long long count = 0;
-            if (!Utils::validQuantity(tokens[2], count))
-                throw Error("bad count");
+            if (count < 0) throw Error("bad count");
 
             out.mask |= LogMask::COUNT;
             out.count = count;

@@ -19,13 +19,13 @@ void BookCommands::execute(const BookCommand &command,
             }
 
             if (command.mask & BookMask::ISBN) {
-                books_manager.showByISBN(command.name);
+                books_manager.showByISBN(command.isbn);
             } else if (command.mask & BookMask::NAME) {
                 books_manager.showByBookName(command.name);
             } else if (command.mask & BookMask::AUTHOR) {
-                books_manager.showByAuthor(command.name);
+                books_manager.showByAuthor(command.author);
             } else if (command.mask & BookMask::KEYWORD) {
-                books_manager.showByKeyword(command.name);
+                books_manager.showByKeyword(command.keyword);
             } else {
                 books_manager.showAllBook();
             }
@@ -77,7 +77,7 @@ void BookCommands::execute(const BookCommand &command,
             if (!current_user.has_selected) {
                 throw Error("no selected");
             }
-            Book book;
+            Book book{};
             books_manager.findByISBN(current_user.selected_isbn, book);
             if (command.mask & BookMask::ISBN) {
                 if (strcmp(command.isbn, book.isbn) == 0) {
@@ -106,7 +106,12 @@ void BookCommands::execute(const BookCommand &command,
                     current_user.selected_isbn, book.isbn, book.bookname, book.author, book.keyword, book.price);
             operation_record.is_work = true;
             logs_manager.appendOperation(operation_record);
-
+            
+            if (command.mask & BookMask::ISBN) {
+                strcpy(current_user.selected_isbn, command.isbn);
+                login_stack.pop();
+                login_stack.push(current_user);
+            }
             break;
         }
         case BookCommandType::IMPORT : {
