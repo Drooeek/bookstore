@@ -73,11 +73,13 @@ Bookstore-2025/
 │   │   ├── UsersManager.hpp
 │   │   ├── BooksManager.hpp
 │   │   └── LogsManager.hpp
-│   └── utils/
-│       ├── Error.hpp
-│       ├── UnrolledMap.hpp
-│       ├── RecordArray.hpp
-│       └── Utils.hpp
+│   ├── utils/
+│   │   ├── Error.hpp
+│   │   ├── UnrolledMap.hpp
+│   │   ├── RecordArray.hpp
+│   │   └── Utils.hpp
+│   ├── Key.hpp
+│   └── Model.hpp
 ├── src/
 │   ├── parser/
 │   │   ├── UserParser.cpp
@@ -91,8 +93,6 @@ Bookstore-2025/
 │   │   ├── UsersManager.cpp
 │   │   ├── BooksManager.cpp
 │   │   └── LogsManager.cpp
-│   ├── utils/
-│   │   └── Utils.cpp
 │   ├── main.cpp
 │   └── server.cpp
 ├── data/
