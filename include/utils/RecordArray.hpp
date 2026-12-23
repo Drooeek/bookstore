@@ -10,6 +10,9 @@ private:
     // ===== 常量 =====
     static constexpr long long NULL_BLOCK = -1;
     static constexpr long long BLOCK_SIZE = sizeof(T);
+    
+    // === 块主体缓存容量 ===
+    static constexpr long long BLOCK_CACHE_CAPACITY = 2048;
 
     static_assert(sizeof(T) >= sizeof(long long),
                   "RecordArray: T must be no smaller than long long to store a free-list pointer");
@@ -30,6 +33,7 @@ private:
     std::string filename_;
     mutable std::fstream file_;
     Meta meta_;
+    // 缓存：write-back
     mutable LRUCache<long long, Block> cache_;
 
     // ===== 偏移/合法性 =====
@@ -96,10 +100,9 @@ private:
     }
 
 public:
-    explicit RecordArray(const std::string& filename = "record_array",
-                         long long cache_capacity = 1024)
+    explicit RecordArray(const std::string& filename = "record_array")
         : filename_(filename),
-          cache_(cache_capacity, [&](long long index, const Block& b) {
+          cache_(BLOCK_CACHE_CAPACITY, [&](long long index, const Block& b) {
                      if (b.dirty) writeBlock(index, b.entry);
                  })
     {

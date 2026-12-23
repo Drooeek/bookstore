@@ -4,6 +4,8 @@
 #include <fstream>
 #include <vector>
 
+#include "LRUCache.hpp"
+
 template<class Key, class Value, class Tag = char>
 class UnrolledMap {
 private:
@@ -11,6 +13,9 @@ private:
     static constexpr long long BLOCK_CAPACITY = 64;
     static constexpr long long NULL_BLOCK = -1;
     static constexpr long long MERGE_LIMIT = BLOCK_CAPACITY * 3 / 4;
+
+    // === 块主体缓存容量 ===
+    static constexpr long long BLOCK_CACHE_CAPACITY = 32;
 
     // === 有序元素 ===
     struct Entry {
@@ -35,7 +40,7 @@ private:
         Entry max_entry;               // 块内最大键值对
     };
 
-    // === 块主体：整体读写外存 ===
+    // === 块主体：整体读写外存（可缓存）===
     struct BlockBody {
         Entry entries[BLOCK_CAPACITY];
     };
@@ -56,12 +61,12 @@ private:
     Meta meta_;
 
     // 块头缓存：启动时读入，析构时写回
-    // 其分配状态必须与主体文件保持一致
     std::vector<BlockHeader> header_cache_;
+    // 主体缓存：write-through
+    mutable LRUCache<long long, BlockBody> block_cache_;
 
     // === 块头缓存维护 ===
 
-    // 确保缓存能访问指定块
     void ensureCacheCapacity(long long block_index) {
         if (block_index >= (long long)header_cache_.size()) {
             header_cache_.resize(block_index + 1);
@@ -129,21 +134,33 @@ private:
     // === 块主体读写 ===
 
     void readBlockBody(long long block_index, BlockBody& out) const {
+        // 1) hit：读内存
+        if (block_cache_.get(block_index, out)) {
+            return;
+        }
+
+        // 2) miss：读盘
         long long file_offset = block_index * (long long)sizeof(BlockBody);
         body_file_.clear();
         body_file_.seekg(file_offset, std::ios::beg);
         body_file_.read(reinterpret_cast<char*>(&out), sizeof(BlockBody));
+
+        // 3) 回填缓存
+        block_cache_.put(block_index, out);
     }
 
     void writeBlockBody(long long block_index, const BlockBody& in) {
+        // 1) 写盘
         long long file_offset = block_index * (long long)sizeof(BlockBody);
         body_file_.clear();
         body_file_.seekp(file_offset, std::ios::beg);
         body_file_.write(reinterpret_cast<const char*>(&in), sizeof(BlockBody));
+
+        // 2) 回填缓存
+        block_cache_.put(block_index, in);
     }
 
     // === 块分配与回收 ===
-    // 调用者负责传入完整块头与块主体，并由本函数更新 meta_
 
     long long allocateBlock(const BlockHeader& header, const BlockBody& body) {
         long long block_index;
@@ -167,6 +184,9 @@ private:
 
     void freeBlock(long long block_index) {
         if (block_index == NULL_BLOCK) return;
+
+        // 缓存中若存在该块，必须清除，避免复用
+        block_cache_.erase(block_index);
 
         // 插入空闲链头部
         header_cache_[block_index].next_block_index = meta_.free_head_block_index;
@@ -242,7 +262,8 @@ private:
 public:
     explicit UnrolledMap(const std::string& filename = "unrolled_map")
         : header_filename_(filename + ".hdr"),
-          body_filename_(filename + ".dat")
+          body_filename_(filename + ".dat"),
+          block_cache_(BLOCK_CACHE_CAPACITY)
     {
         initialise();
     }
@@ -305,7 +326,7 @@ public:
                     body.entries[lo] = target;
                     header.count++;
                 }
-                
+
                 if (header.max_entry < target) {
                     header.max_entry = target;
                 }
@@ -466,7 +487,7 @@ public:
     }
 
     // === 遍历 ===
-    
+
     template<class Func>
     bool forEachValue(Func callback) const {
         if (meta_.head_block_index == NULL_BLOCK) {
@@ -519,7 +540,7 @@ public:
             cur = header.next_block_index;
         }
         return found;
-    }   
+    }
 
     // === 清空 ===
 
@@ -534,6 +555,7 @@ public:
         cleaner.open(body_filename_, std::ios::out | std::ios::binary | std::ios::trunc);
         cleaner.close();
 
+        block_cache_.clear();
         initialise();
     }
 };
