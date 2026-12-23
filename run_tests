@@ -295,6 +295,7 @@ def main():
     total_tests = 0
     total_score = 0
     max_score = 0
+    total_duration = 0.0
     
     for group_idx, group in enumerate(config['Groups'], 1):
         group_name = group['GroupName']
@@ -307,6 +308,7 @@ def main():
         passed, total, results = run_test_group(group, test_details)
         total_passed += passed
         total_tests += total
+        total_duration += sum(r['time'] for r in results)
         
         # 打印该组详细结果（只显示错误的测试点）
         has_error = False
@@ -336,6 +338,7 @@ def main():
     print(f"总得分: {total_score}/{max_score}")
     accuracy = (total_passed / total_tests * 100) if total_tests > 0 else 0
     print(f"正确率: {accuracy:.2f}%")
+    print(f"总时长: {total_duration:.1f}ms")  # 新增：输出总时长
     print_colored("=" * 60, Colors.CYAN)
     
     # 清理test_data文件夹

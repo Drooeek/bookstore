@@ -8,7 +8,7 @@ template<class Key, class Value, class Tag = char>
 class UnrolledMap {
 private:
     // === 容量与合并阈值 ===
-    static constexpr long long BLOCK_CAPACITY = 128;
+    static constexpr long long BLOCK_CAPACITY = 64;
     static constexpr long long NULL_BLOCK = -1;
     static constexpr long long MERGE_LIMIT = BLOCK_CAPACITY * 3 / 4;
 
