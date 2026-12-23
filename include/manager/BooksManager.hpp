@@ -11,11 +11,10 @@ private:
 
     RecordArray<Book> book_dat_;
     UnrolledMap<ISBN, long long> book_idx_;
-    UnrolledMap<BookName, ISBN> name_idx_;
-    UnrolledMap<Author, ISBN> author_idx_;
-    UnrolledMap<Keyword, ISBN> keyword_idx_;
+    UnrolledMap<BookName, long long, ISBN> name_idx_;
+    UnrolledMap<Author, long long, ISBN> author_idx_;
+    UnrolledMap<Keyword, long long, ISBN> keyword_idx_;
 
-    long long findIndex(const char *isbn) const;
     void printBook(const Book& book) const ;
     
 public:

@@ -4,7 +4,7 @@
 #include <fstream>
 #include <vector>
 
-template<class Key, class Value>
+template<class Key, class Value, class Tag = char>
 class UnrolledMap {
 private:
     // === 容量与合并阈值 ===
@@ -16,14 +16,15 @@ private:
     struct Entry {
         Key key;
         Value value;
+        Tag tag;
 
         bool operator<(const Entry& o) const {
             if (!(key == o.key)) return key < o.key;
-            return value < o.value;
+            return tag < o.tag;
         }
 
         bool operator==(const Entry& o) const {
-            return (key == o.key) && (value == o.value);
+            return (key == o.key) && (tag == o.tag);
         }
     };
 
@@ -257,8 +258,8 @@ public:
 
     // === 插入 ===
 
-    bool insert(const Key& key, const Value& value) {
-        Entry target{key, value};
+    bool insert(const Key& key, const Value& value, const Tag& tag = Tag()) {
+        Entry target{key, value, tag};
 
         // 空表：创建首个块
         if (meta_.head_block_index == NULL_BLOCK) {
@@ -293,18 +294,18 @@ public:
                     else hi = mid;
                 }
 
-                // 完整键值对已存在
+                // 完整键值对已存在，覆盖原键值对
                 if (body.entries[lo] == target) {
-                    return false;
+                    body.entries[lo].value = value;
+                } else {
+                    // 右移并插入
+                    for (long long i = header.count; i > lo; --i) {
+                        body.entries[i] = body.entries[i - 1];
+                    }
+                    body.entries[lo] = target;
+                    header.count++;
                 }
-
-                // 右移并插入
-                for (long long i = header.count; i > lo; --i) {
-                    body.entries[i] = body.entries[i - 1];
-                }
-                body.entries[lo] = target;
-
-                header.count++;
+                
                 if (header.max_entry < target) {
                     header.max_entry = target;
                 }
@@ -344,10 +345,10 @@ public:
 
     // === 删除 ===
 
-    bool erase(const Key& key, const Value& value) {
+    bool erase(const Key& key, const Value& value, const Tag& tag = Tag()) {
         if (meta_.head_block_index == NULL_BLOCK) return false;
 
-        Entry target{key, value};
+        Entry target{key, value, tag};
         long long prev_block_index = NULL_BLOCK;
         long long cur_block_index = meta_.head_block_index;
 
@@ -411,8 +412,8 @@ public:
 
     // === 查找 ===
 
-    bool find(const Key& key, std::vector<Value> &out) const {
-        out.clear();
+    template<class Func>
+    bool find(const Key& key, Func callback) const {
         if (meta_.head_block_index == NULL_BLOCK) return false;
 
         bool found = false;
@@ -451,7 +452,7 @@ public:
             // 逐条处理该 key 对应的 value
             for (long long i = lo; i < header.count; ++i) {
                 if (body.entries[i].key == key) {
-                    out.push_back(body.entries[i].value);
+                    callback(body.entries[i].value);
                     found = true;
                 } else {
                     return found;

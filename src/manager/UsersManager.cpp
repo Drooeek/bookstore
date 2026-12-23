@@ -28,11 +28,12 @@ void UsersManager::initalise() {
 }
 
 long long UsersManager::findIndex(const char* userid) const {
-    std::vector<long long> index;
+    long long index = NULL_ACCOUNT;
     UserID key(userid);
-    users_idx_.find(key, index);
-    if (index.empty()) return NULL_ACCOUNT;
-    else return index[0];
+    users_idx_.find(key, [&](long long &tgt) {
+        index = tgt;
+    });
+    return index;
 }
 
 bool UsersManager::findByUserID(const char *userid, Account &out) const {
