@@ -115,7 +115,7 @@ void LogsManager::reportEmployee() const {
     bool empty = true;
     std::string last_user;
 
-    operation_idx_.traverseEntry([&](UserID &key, long long index) {
+    operation_idx_.forEachEntry([&](UserID &key, long long index) {
         std::string current_user(key.userid);
 
         if (current_user != last_user) {

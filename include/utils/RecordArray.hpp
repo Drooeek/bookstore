@@ -1,4 +1,5 @@
 #pragma once
+#include "LRUCache.hpp"
 
 #include <fstream>
 #include <string>
@@ -6,42 +7,61 @@
 template<class T>
 class RecordArray {
 private:
-    // === 常量定义 ===
+    // ===== 常量 =====
     static constexpr long long NULL_BLOCK = -1;
     static constexpr long long BLOCK_SIZE = sizeof(T);
 
-    // 空闲块首字段用于保存下一个空闲块编号
     static_assert(sizeof(T) >= sizeof(long long),
                   "RecordArray: T must be no smaller than long long to store a free-list pointer");
-  
 
-    // === 元数据结构 ===
+    // ===== 磁盘元数据 =====
     struct Meta {
-        long long free_head_index;   // 空闲链表头块，NULL_BLOCK 表示无空闲块
-        long long block_count;       // 总块数，包含空闲块与在用块
+        long long free_head_index;   // 空闲链表头，NULL_BLOCK 表示无
+        long long block_count;       // 总块数（含空闲块）
     };
 
-private:
-    // === 文件与运行状态 ===
+    // ===== 缓存条目：数据 + 脏位 =====
+    struct Block {
+        T entry;
+        bool dirty;
+    };
+
+    // ===== 成员 =====
     std::string filename_;
     mutable std::fstream file_;
     Meta meta_;
+    mutable LRUCache<long long, Block> cache_;
 
-    // === 辅助：块偏移计算 ===
-
+    // ===== 偏移/合法性 =====
     long long blockOffset(long long block_index) const {
-        return (long long)(sizeof(Meta)) + block_index * BLOCK_SIZE;
+        return (long long)sizeof(Meta) + block_index * BLOCK_SIZE;
     }
 
     bool validIndex(long long block_index) const {
-        return (block_index >= 0 && block_index <= meta_.block_count);
+        return block_index >= 0 && block_index < meta_.block_count;
     }
 
-    // === 初始化与持久化 ===
+    // ===== 直接文件 I/O =====
+    void writeBlock(long long block_index, const T& t) {
+        file_.clear();
+        file_.seekp(blockOffset(block_index), std::ios::beg);
+        file_.write(reinterpret_cast<const char*>(&t), sizeof(T));
+    }
 
-    // 打开或创建文件，并载入元数据
+    void readBlock(long long block_index, T& t) const {
+        file_.clear();
+        file_.seekg(blockOffset(block_index), std::ios::beg);
+        file_.read(reinterpret_cast<char*>(&t), sizeof(T));
+    }
+
+    void saveMeta() {
+        file_.clear();
+        file_.seekp(0, std::ios::beg);
+        file_.write(reinterpret_cast<const char*>(&meta_), sizeof(Meta));
+    }
+
+    // ===== 初始化 =====
     void initialise() {
-        // --- 打开文件，不存在则创建 ---
         file_.open(filename_, std::ios::in | std::ios::out | std::ios::binary);
         if (!file_.is_open()) {
             file_.clear();
@@ -50,17 +70,13 @@ private:
             file_.open(filename_, std::ios::in | std::ios::out | std::ios::binary);
         }
 
-        // --- 读取元数据，空文件则初始化 ---
         file_.seekg(0, std::ios::end);
-        long long file_size = file_.tellg();
+        long long file_size = (long long)file_.tellg();
 
         if (file_size == 0) {
             meta_.free_head_index = NULL_BLOCK;
             meta_.block_count = 0;
-
-            file_.clear();
-            file_.seekp(0, std::ios::beg);
-            file_.write(reinterpret_cast<const char*>(&meta_), sizeof(Meta));
+            saveMeta();
         } else {
             file_.clear();
             file_.seekg(0, std::ios::beg);
@@ -68,82 +84,81 @@ private:
         }
     }
 
-    // 将内存中的元数据写回文件
-    void saveMeta() {
-        file_.clear();
-        file_.seekp(0, std::ios::beg);
-        file_.write(reinterpret_cast<const char*>(&meta_), sizeof(Meta));
+    // ===== 把所有脏块刷回文件 =====
+    void flushDirty() {
+        cache_.forEach([&](long long idx, Block& b) {
+            if (b.dirty) {
+                writeBlock(idx, b.entry);
+                b.dirty = false;
+            }
+        });
+        saveMeta();
     }
 
 public:
-    explicit RecordArray(const std::string& filename = "record_array")
-        : filename_(filename)
+    explicit RecordArray(const std::string& filename = "record_array",
+                         long long cache_capacity = 1024)
+        : filename_(filename),
+          cache_(cache_capacity, [&](long long index, const Block& b) {
+                     if (b.dirty) writeBlock(index, b.entry);
+                 })
     {
         initialise();
     }
 
     ~RecordArray() {
-        saveMeta();
+        flushDirty();
         file_.close();
     }
 
     RecordArray(const RecordArray&)            = delete;
     RecordArray& operator=(const RecordArray&) = delete;
 
-    // === 写入块 ===
+    // ===== 读 =====
+    bool get(long long block_index, T& t) const {
+        if (!validIndex(block_index)) return false;
 
+        Block b;
+        if (cache_.get(block_index, b)) {
+            t = b.entry;
+            return true;
+        }
+        readBlock(block_index, t);
+        cache_.put(block_index, Block{t, false});
+        return true;
+    }
+
+    // ===== 覆写 =====
+    bool update(long long block_index, const T& t) {
+        if (!validIndex(block_index)) return false;
+        cache_.put(block_index, Block{t, true});
+        return true;
+    }
+
+    // ===== 追加 =====
     long long append(const T& t) {
-        long long block_index = NULL_BLOCK;
+        long long block_index;
 
         if (meta_.free_head_index != NULL_BLOCK) {
-            // 复用空闲链表头部块
             block_index = meta_.free_head_index;
-
             long long next_free = NULL_BLOCK;
             file_.clear();
             file_.seekg(blockOffset(block_index), std::ios::beg);
             file_.read(reinterpret_cast<char*>(&next_free), sizeof(long long));
-
             meta_.free_head_index = next_free;
         } else {
-            // 无空闲块，追加到文件末尾
-            block_index = meta_.block_count;
-            meta_.block_count++;
+            block_index = meta_.block_count++;
         }
 
-        file_.clear();
-        file_.seekp(blockOffset(block_index), std::ios::beg);
-        file_.write(reinterpret_cast<const char*>(&t), sizeof(T));
-
+        cache_.put(block_index, Block{t, true});
         return block_index;
     }
 
-    // === 更新指定块 ===
-
-    bool update(long long block_index, const T& t) {
-        if (!validIndex(block_index)) return false;
-
-        file_.clear();
-        file_.seekp(blockOffset(block_index), std::ios::beg);
-        file_.write(reinterpret_cast<const char*>(&t), sizeof(T));
-        return true;
-    }
-
-    // === 读取指定块 ===
-
-    bool get(long long block_index, T& t) const {
-        if (!validIndex(block_index)) return false;
-
-        file_.clear();
-        file_.seekg(blockOffset(block_index), std::ios::beg);
-        file_.read(reinterpret_cast<char*>(&t), sizeof(T));
-        return true;
-    }
-
-    // === 回收块 ===
-
+    // ===== 删除 =====
     bool erase(long long block_index) {
         if (!validIndex(block_index)) return false;
+
+        cache_.erase(block_index);
 
         file_.clear();
         file_.seekp(blockOffset(block_index), std::ios::beg);
@@ -154,21 +169,18 @@ public:
         return true;
     }
 
-    // === 清空 ===
+    // ===== 主动刷盘 =====
+    void flush() { flushDirty(); }
 
+    // ===== 清空 =====
     void clear() {
+        cache_.clear();
         file_.close();
-
         std::fstream cleaner;
         cleaner.open(filename_, std::ios::out | std::ios::binary | std::ios::trunc);
         cleaner.close();
-
         initialise();
     }
 
-    // == 块总数 ==
-
-    long long size() const {
-        return meta_.block_count;
-    }
+    long long size() const { return meta_.block_count; }
 };

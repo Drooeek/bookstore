@@ -573,9 +573,9 @@ public:
     bool erase(const Key& key, const Value& value);
     bool find(const Key& key, std::vector<Value> &out) const;
     template<class Func>
-    bool traverseValue(Func callback) const;
+    bool forEachValue(Func callback) const;
     template<class Func>
-    bool traverseEntry(Func callback) const;
+    bool forEachEntry(Func callback) const;
     void clear();
 }
 ```

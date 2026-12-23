@@ -176,7 +176,7 @@ void BooksManager::showByKeyword(const char *keyword) const {
 }
 
 void BooksManager::showAllBook() const {
-    if (!book_idx_.traverseValue([&](long long index) {
+    if (!book_idx_.forEachValue([&](long long index) {
         Book book{};
         book_dat_.get(index, book);
         printBook(book);

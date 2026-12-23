@@ -468,7 +468,7 @@ public:
     // === 遍历 ===
     
     template<class Func>
-    bool traverseValue(Func callback) const {
+    bool forEachValue(Func callback) const {
         if (meta_.head_block_index == NULL_BLOCK) {
             return false;
         }
@@ -495,7 +495,7 @@ public:
     }
 
     template<class Func>
-    bool traverseEntry(Func callback) const {
+    bool forEachEntry(Func callback) const {
         if (meta_.head_block_index == NULL_BLOCK) {
             return false;
         }
