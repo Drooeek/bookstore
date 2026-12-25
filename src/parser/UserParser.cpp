@@ -10,11 +10,11 @@ void UserParser::parse(const std::vector<std::string> &tokens, UserCommand &out)
         out.type = UserCommandType::SU;
         if (tokens.size() != 2 && tokens.size() != 3) throw Error("bad su format");
 
-        if (!Utils::validUserId(tokens[1])) throw Error("bad userid");
+        if (!Utils::isValidUserId(tokens[1])) throw Error("bad userid");
         strcpy(out.userid, tokens[1].c_str());
 
         if (tokens.size() == 3) {
-            if (!Utils::validPassword(tokens[2])) throw Error("bad password");
+            if (!Utils::isValidPassword(tokens[2])) throw Error("bad password");
             strcpy(out.password, tokens[2].c_str());
             out.mask |= UserMask::PASSWORD;
         }
@@ -27,34 +27,34 @@ void UserParser::parse(const std::vector<std::string> &tokens, UserCommand &out)
         out.type = UserCommandType::REGISTER;
         if (tokens.size() != 4) throw Error("bad register format");
 
-        if (!Utils::validUserId(tokens[1])) throw Error("bad userid");
+        if (!Utils::isValidUserId(tokens[1])) throw Error("bad userid");
         strcpy(out.userid, tokens[1].c_str());
 
-        if (!Utils::validPassword(tokens[2])) throw Error("bad password");
+        if (!Utils::isValidPassword(tokens[2])) throw Error("bad password");
         strcpy(out.password, tokens[2].c_str());
 
-        if (!Utils::validUsername(tokens[3])) throw Error("bad username");
+        if (!Utils::isValidUsername(tokens[3])) throw Error("bad username");
         strcpy(out.username, tokens[3].c_str());
     }
     else if (tokens[0] == "passwd") {
         out.type = UserCommandType::PASSWD;
 
         if (tokens.size() == 3) {
-            if (!Utils::validUserId(tokens[1])) throw Error("bad userid");
+            if (!Utils::isValidUserId(tokens[1])) throw Error("bad userid");
             strcpy(out.userid, tokens[1].c_str());
 
-            if (!Utils::validPassword(tokens[2])) throw Error("bad new password");
+            if (!Utils::isValidPassword(tokens[2])) throw Error("bad new password");
             strcpy(out.new_password, tokens[2].c_str());
         }
         else if (tokens.size() == 4) {
-            if (!Utils::validUserId(tokens[1])) throw Error("bad userid");
+            if (!Utils::isValidUserId(tokens[1])) throw Error("bad userid");
             strcpy(out.userid, tokens[1].c_str());
 
-            if (!Utils::validPassword(tokens[2])) throw Error("bad current password");
+            if (!Utils::isValidPassword(tokens[2])) throw Error("bad current password");
             strcpy(out.password, tokens[2].c_str());
             out.mask |= UserMask::PASSWORD;
 
-            if (!Utils::validPassword(tokens[3])) throw Error("bad new password");
+            if (!Utils::isValidPassword(tokens[3])) throw Error("bad new password");
             strcpy(out.new_password, tokens[3].c_str());
         }
         else {
@@ -65,23 +65,23 @@ void UserParser::parse(const std::vector<std::string> &tokens, UserCommand &out)
         out.type = UserCommandType::USERADD;
         if (tokens.size() != 5) throw Error("bad useradd format");
 
-        if (!Utils::validUserId(tokens[1])) throw Error("bad userid");
+        if (!Utils::isValidUserId(tokens[1])) throw Error("bad userid");
         strcpy(out.userid, tokens[1].c_str());
 
-        if (!Utils::validPassword(tokens[2])) throw Error("bad password");
+        if (!Utils::isValidPassword(tokens[2])) throw Error("bad password");
         strcpy(out.password, tokens[2].c_str());
 
-        if (!Utils::validPrivilege(tokens[3])) throw Error("bad privilege");
+        if (!Utils::isValidPrivilege(tokens[3])) throw Error("bad privilege");
         out.privilege = tokens[3][0] - '0';
 
-        if (!Utils::validUsername(tokens[4])) throw Error("bad username");
+        if (!Utils::isValidUsername(tokens[4])) throw Error("bad username");
         strcpy(out.username, tokens[4].c_str());
     }
     else if (tokens[0] == "delete") {
         out.type = UserCommandType::DELETE;
         if (tokens.size() != 2) throw Error("bad delete format");
 
-        if (!Utils::validUserId(tokens[1])) throw Error("bad userid");
+        if (!Utils::isValidUserId(tokens[1])) throw Error("bad userid");
         strcpy(out.userid, tokens[1].c_str());
     }
     else {

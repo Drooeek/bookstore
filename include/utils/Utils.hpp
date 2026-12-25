@@ -1,12 +1,15 @@
+// include/utils/Utils.hpp
 #pragma once
 
 #include <string>
 #include <cstring>
 #include <vector>
 
+#include "Utf8.hpp"
+
 class Utils {
 public:
-    static bool validUserId(const std::string &s) {
+    static bool isValidUserId(const std::string &s) {
         if (s.empty() || s.size() > 30) return false;
         for (char ch : s) {
             bool ok = (ch >= '0' && ch <= '9') ||
@@ -20,11 +23,11 @@ public:
         return true;
     }
 
-    static bool validPassword(const std::string &s) {
-        return validUserId(s);
+    static bool isValidPassword(const std::string &s) {
+        return isValidUserId(s);
     }
 
-    static bool validUsername(const std::string &s) {
+    static bool isValidUsername(const std::string &s) {
         if (s.empty() || s.size() > 30) return false;
         for (char ch : s) {
             if (ch < 32 || ch > 126) {
@@ -34,13 +37,13 @@ public:
         return true;
     }
 
-    static bool validPrivilege(const std::string &s) {
+    static bool isValidPrivilege(const std::string &s) {
         if (s.empty() || s.size() > 1) return false;
         if (s[0] != '1' && s[0] != '3' && s[0] != '7') return false;
         return true;
     }
 
-    static bool validISBN(const std::string &s) {
+    static bool isValidISBN(const std::string &s) {
         if (s.empty() || s.size() > 20) return false;
         for (char ch : s) {
             if (ch < 32 || ch > 126) {
@@ -50,22 +53,18 @@ public:
         return true;
     }
 
-    static bool validBookName(const std::string &s) {
-        if (s.empty() || s.size() > 60) return false;
-        for (char ch : s) {
-            if (ch < 32 || ch > 126 || ch == '"') {
-                return false;
-            }
-        }
-        return true;        
+    static bool isValidBookName(const std::string &s) {
+        return Utf8::isValidUtf8(s, 60);
     }
 
-    static bool validAuthor(const std::string &s) {
-        return validBookName(s);
+    static bool isValidAuthor(const std::string &s) {
+        return Utf8::isValidUtf8(s, 60);
     }
 
-    static bool validKeyword(const std::string &s) {
-        if (s.empty() || s.size() > 60) return false;
+    static bool isValidKeyword(const std::string &s) {
+        if (s.empty()) return false;
+        if (s.front() == '|' || s.back() == '|') return false;
+        if (!Utf8::isValidUtf8(s, 60)) return false;
 
         std::vector<std::string> parts;
         std::size_t start = 0;
@@ -76,11 +75,7 @@ public:
                 ? s.substr(start)
                 : s.substr(start, pos - start);
 
-            if (part.empty() || part.size() > 60) return false;
-
-            for (char ch : part) {
-                if (ch < 32 || ch > 126 || ch == '"') return false;
-            }
+            if (part.empty()) return false;
 
             for (const std::string &old : parts) {
                 if (old == part) return false;
@@ -88,21 +83,15 @@ public:
             parts.push_back(part);
 
             if (pos == std::string::npos) break;
-
             start = pos + 1;
         }
         return true;
     }
 
-
-    static bool validSingleKeyword(const std::string &s) {
-        if (s.empty() || s.size() > 60) return false;
-        for (char ch : s) {
-            if (ch < 32 || ch > 126 || ch == '"' || ch == '|') {
-                return false;
-            }
-        }
-        return true;   
+    static bool isValidSingleKeyword(const std::string &s) {
+        if (s.empty()) return false;
+        if (s.find('|') != std::string::npos) return false;
+        return Utf8::isValidUtf8(s, 60);
     }
 
     template<class Func>
@@ -116,7 +105,7 @@ public:
             std::string word;
             if (q == nullptr) word.assign(p);
             else word.assign(p, q);
-            
+
             callback(word);
             if (q == nullptr) return;
 
@@ -166,11 +155,8 @@ public:
             }
             return false;
         }
-        // ".50"
         if (dot_pos == 0) return false;
-        // "12."
         if (dot_pos != std::string::npos && dot_pos + 1 == s.size()) return false;
-        // "12.345"
         if (dot_pos != std::string::npos &&
             s.size() > dot_pos + 3) return false;
 

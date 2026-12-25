@@ -591,15 +591,15 @@ public:
 
 class Utils {
 public:
-    static bool validUserId(const std::string &s);
-    static bool validPassword(const std::string &s);
-    static bool validUsername(const std::string &s);
-    static bool validPrivilege(const std::string &s);
-    static bool validISBN(const std::string &s);
-    static bool validBookName(const std::string &s);
-    static bool validAuthor(const std::string &s);
-    static bool validKeyword(const std::string &s);
-    static bool validSingleKeyword(const std::string &s);
+    static bool isValidUserId(const std::string &s);
+    static bool isValidPassword(const std::string &s);
+    static bool isValidUsername(const std::string &s);
+    static bool isValidPrivilege(const std::string &s);
+    static bool isValidISBN(const std::string &s);
+    static bool isValidBookName(const std::string &s);
+    static bool isValidAuthor(const std::string &s);
+    static bool isValidKeyword(const std::string &s);
+    static bool isValidSingleKeyword(const std::string &s);
     template<class Func>
     static void forEachKeyword(const char *s, Func callback);
     static bool validQuantity(const std::string &s, long long &out);

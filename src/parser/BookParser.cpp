@@ -18,7 +18,7 @@ void BookParser::parse(const std::vector<std::string> &tokens, BookCommand &out)
 
         if (s.find("-ISBN=", 0) == 0) {
             std::string value = s.substr(6);
-            if (!Utils::validISBN(value)) throw Error("bad isbn");
+            if (!Utils::isValidISBN(value)) throw Error("bad isbn");
 
             out.mask |= BookMask::ISBN;
             strcpy(out.isbn, value.c_str());
@@ -28,7 +28,7 @@ void BookParser::parse(const std::vector<std::string> &tokens, BookCommand &out)
             if (value.size() < 2 || value.front() != '"' || value.back() != '"')
                 throw Error("bad name");
             value = value.substr(1, value.size() - 2);
-            if (!Utils::validBookName(value)) throw Error("bad book name");
+            if (!Utils::isValidBookName(value)) throw Error("bad book name");
 
             out.mask |= BookMask::NAME;
             strcpy(out.name, value.c_str());
@@ -38,7 +38,7 @@ void BookParser::parse(const std::vector<std::string> &tokens, BookCommand &out)
             if (value.size() < 2 || value.front() != '"' || value.back() != '"')
                 throw Error("bad author");
             value = value.substr(1, value.size() - 2);
-            if (!Utils::validAuthor(value)) throw Error("bad author");
+            if (!Utils::isValidAuthor(value)) throw Error("bad author");
 
             out.mask |= BookMask::AUTHOR;
             strcpy(out.author, value.c_str());
@@ -48,7 +48,7 @@ void BookParser::parse(const std::vector<std::string> &tokens, BookCommand &out)
             if (value.size() < 2 || value.front() != '"' || value.back() != '"')
                 throw Error("bad keyword");
             value = value.substr(1, value.size() - 2);
-            if (!Utils::validSingleKeyword(value)) throw Error("bad keyword");
+            if (!Utils::isValidSingleKeyword(value)) throw Error("bad keyword");
 
             out.mask |= BookMask::KEYWORD;
             strcpy(out.keyword, value.c_str());
@@ -61,7 +61,7 @@ void BookParser::parse(const std::vector<std::string> &tokens, BookCommand &out)
         out.type = BookCommandType::BUY;
         if (tokens.size() != 3) throw Error("bad buy format");
 
-        if (!Utils::validISBN(tokens[1])) throw Error("bad isbn");
+        if (!Utils::isValidISBN(tokens[1])) throw Error("bad isbn");
         strcpy(out.isbn, tokens[1].c_str());
 
         long long quantity = 0;
@@ -73,7 +73,7 @@ void BookParser::parse(const std::vector<std::string> &tokens, BookCommand &out)
         out.type = BookCommandType::SELECT;
         if (tokens.size() != 2) throw Error("bad select format");
 
-        if (!Utils::validISBN(tokens[1])) throw Error("bad isbn");
+        if (!Utils::isValidISBN(tokens[1])) throw Error("bad isbn");
         strcpy(out.isbn, tokens[1].c_str());
     }
     else if (tokens[0] == "modify") {
@@ -94,7 +94,7 @@ void BookParser::parse(const std::vector<std::string> &tokens, BookCommand &out)
                 seen_isbn = true;
 
                 std::string value = s.substr(6);
-                if (!Utils::validISBN(value)) throw Error("bad isbn");
+                if (!Utils::isValidISBN(value)) throw Error("bad isbn");
 
                 out.mask |= BookMask::ISBN;
                 strcpy(out.isbn, value.c_str());
@@ -107,7 +107,7 @@ void BookParser::parse(const std::vector<std::string> &tokens, BookCommand &out)
                 if (value.size() < 2 || value.front() != '"' || value.back() != '"')
                     throw Error("bad name");
                 value = value.substr(1, value.size() - 2);
-                if (!Utils::validBookName(value)) throw Error("bad book name");
+                if (!Utils::isValidBookName(value)) throw Error("bad book name");
 
                 out.mask |= BookMask::NAME;
                 strcpy(out.name, value.c_str());
@@ -120,7 +120,7 @@ void BookParser::parse(const std::vector<std::string> &tokens, BookCommand &out)
                 if (value.size() < 2 || value.front() != '"' || value.back() != '"')
                     throw Error("bad author");
                 value = value.substr(1, value.size() - 2);
-                if (!Utils::validAuthor(value)) throw Error("bad author");
+                if (!Utils::isValidAuthor(value)) throw Error("bad author");
 
                 out.mask |= BookMask::AUTHOR;
                 strcpy(out.author, value.c_str());
@@ -133,7 +133,7 @@ void BookParser::parse(const std::vector<std::string> &tokens, BookCommand &out)
                 if (value.size() < 2 || value.front() != '"' || value.back() != '"')
                     throw Error("bad keyword");
                 value = value.substr(1, value.size() - 2);
-                if (!Utils::validKeyword(value)) throw Error("bad keyword");
+                if (!Utils::isValidKeyword(value)) throw Error("bad keyword");
 
                 out.mask |= BookMask::KEYWORD;
                 strcpy(out.keyword, value.c_str());

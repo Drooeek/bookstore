@@ -20,9 +20,9 @@ struct BookCommand {
     BookCommandType type  = BookCommandType::SHOW;
     unsigned int mask    = 0;
     char isbn[21]        = {};
-    char name[61]        = {};
-    char author[61]      = {};
-    char keyword[61]     = {};
+    char name[241]        = {};
+    char author[241]      = {};
+    char keyword[241]     = {};
     long long quantity   = 0;
     long long price      = 0;
     long long total_cost = 0;

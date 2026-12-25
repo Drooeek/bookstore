@@ -11,12 +11,12 @@ struct Account {
 };
 
 struct Book {
-    char isbn[21]     = {};
-    char bookname[61]     = {};
-    char author[61]   = {};
-    char keyword[61]  = {};
-    long long price   = 0;
-    long long stock   = 0;
+    char isbn[21]      = {};
+    char bookname[241] = {};
+    char author[241]   = {};
+    char keyword[241]  = {};
+    long long price    = 0;
+    long long stock    = 0;
 };
 
 struct FinanceRecord {
@@ -30,7 +30,7 @@ struct OperationRecord {
     char operation[11] = {};
     char userid[31]    = {};
     bool is_work       = false;
-    char detail[301]   = {};
+    char detail[1024]   = {};
 };
 
 struct LoginFrame {

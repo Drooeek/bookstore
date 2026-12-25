@@ -31,7 +31,7 @@ struct ISBN {
     }
 };
 struct BookName {
-    char bookname[61] = {};
+    char bookname[241] = {};
     bool operator<(const BookName &o) const {
         return strcmp(bookname, o.bookname) < 0;
     }
@@ -45,7 +45,7 @@ struct BookName {
     }
 };
 struct Author {
-    char author[61] = {};
+    char author[241] = {};
     bool operator<(const Author &o) const {
         return strcmp(author, o.author) < 0;
     }
@@ -59,7 +59,7 @@ struct Author {
     }
 };
 struct Keyword {
-    char keyword[61] = {};
+    char keyword[241] = {};
     bool operator<(const Keyword &o) const {
         return strcmp(keyword, o.keyword) < 0;
     }
