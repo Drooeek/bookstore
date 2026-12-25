@@ -9,15 +9,11 @@
 template<class Key, class Value, class Tag = char>
 class UnrolledMap {
 private:
-    // === 容量与合并阈值 ===
     static constexpr long long BLOCK_CAPACITY = 64;
     static constexpr long long NULL_BLOCK = -1;
     static constexpr long long MERGE_LIMIT = BLOCK_CAPACITY * 3 / 4;
-
-    // === 块主体缓存容量 ===
     static constexpr long long BLOCK_CACHE_CAPACITY = 32;
 
-    // === 有序元素 ===
     struct Entry {
         Key key;
         Value value;
@@ -33,19 +29,16 @@ private:
         }
     };
 
-    // === 块头：常驻内存 ===
     struct BlockHeader {
         long long next_block_index;    // 下一块编号
         long long count;               // 块内有效元素数
         Entry max_entry;               // 块内最大键值对
     };
 
-    // === 块主体：整体读写外存（可缓存）===
     struct BlockBody {
         Entry entries[BLOCK_CAPACITY];
     };
 
-    // === 全局元数据 ===
     struct Meta {
         long long head_block_index;        // 首个占用块
         long long free_head_block_index;   // 首个空闲块
@@ -53,19 +46,14 @@ private:
     };
 
 private:
-    // === 文件与运行状态 ===
     std::string header_filename_;
     std::string body_filename_;
     mutable std::fstream header_file_;
     mutable std::fstream body_file_;
     Meta meta_;
 
-    // 块头缓存：启动时读入，析构时写回
-    std::vector<BlockHeader> header_cache_;
-    // 主体缓存：write-through
-    mutable LRUCache<long long, BlockBody> block_cache_;
-
-    // === 块头缓存维护 ===
+    std::vector<BlockHeader> header_cache_;               // write-back
+    mutable LRUCache<long long, BlockBody> block_cache_;  // write-through
 
     void ensureCacheCapacity(long long block_index) {
         if (block_index >= (long long)header_cache_.size()) {
@@ -73,10 +61,8 @@ private:
         }
     }
 
-    // === 初始化与持久化 ===
-
     void initialise() {
-        // --- 打开块头文件，不存在则创建 ---
+        // 打开块头文件，不存在则创建
         header_file_.open(header_filename_, std::ios::in | std::ios::out | std::ios::binary);
         if (!header_file_.is_open()) {
             header_file_.clear();
@@ -85,7 +71,7 @@ private:
             header_file_.open(header_filename_, std::ios::in | std::ios::out | std::ios::binary);
         }
 
-        // --- 打开块主体文件，不存在则创建 ---
+        // 打开块主体文件，不存在则创建
         body_file_.open(body_filename_, std::ios::in | std::ios::out | std::ios::binary);
         if (!body_file_.is_open()) {
             body_file_.clear();
@@ -94,7 +80,6 @@ private:
             body_file_.open(body_filename_, std::ios::in | std::ios::out | std::ios::binary);
         }
 
-        // --- 读取元数据与全部块头 ---
         header_file_.seekg(0, std::ios::end);
         long long header_file_size = header_file_.tellg();
 
@@ -119,7 +104,6 @@ private:
         }
     }
 
-    // 将元数据与全部块头写回文件
     void saveMetaAndAllHeaders() {
         header_file_.clear();
         header_file_.seekp(0, std::ios::beg);
@@ -131,20 +115,16 @@ private:
         }
     }
 
-    // === 块主体读写 ===
-
     void readBlockBody(long long block_index, BlockBody& out) const {
         // 1) hit：读内存
         if (block_cache_.get(block_index, out)) {
             return;
         }
-
         // 2) miss：读盘
         long long file_offset = block_index * (long long)sizeof(BlockBody);
         body_file_.clear();
         body_file_.seekg(file_offset, std::ios::beg);
         body_file_.read(reinterpret_cast<char*>(&out), sizeof(BlockBody));
-
         // 3) 回填缓存
         block_cache_.put(block_index, out);
     }
@@ -155,12 +135,9 @@ private:
         body_file_.clear();
         body_file_.seekp(file_offset, std::ios::beg);
         body_file_.write(reinterpret_cast<const char*>(&in), sizeof(BlockBody));
-
         // 2) 回填缓存
         block_cache_.put(block_index, in);
     }
-
-    // === 块分配与回收 ===
 
     long long allocateBlock(const BlockHeader& header, const BlockBody& body) {
         long long block_index;
@@ -193,8 +170,6 @@ private:
         header_cache_[block_index].count = 0;
         meta_.free_head_block_index = block_index;
     }
-
-    // === 裂块与合块 ===
 
     void splitBlock(long long block_index) {
         BlockHeader cur_header = header_cache_[block_index];
@@ -236,7 +211,6 @@ private:
 
         BlockHeader next_header = header_cache_[next_block_index];
 
-        // 相邻两块合并后仍未超过阈值
         if (cur_header.count + next_header.count <= MERGE_LIMIT) {
             BlockBody cur_body;
             readBlockBody(block_index, cur_body);
@@ -244,7 +218,6 @@ private:
             BlockBody next_body;
             readBlockBody(next_block_index, next_body);
 
-            // 拼接后继块的元素
             for (long long i = 0; i < next_header.count; ++i) {
                 cur_body.entries[cur_header.count + i] = next_body.entries[i];
             }
@@ -276,8 +249,6 @@ public:
 
     UnrolledMap(const UnrolledMap&) = delete;
     UnrolledMap& operator=(const UnrolledMap&) = delete;
-
-    // === 插入 ===
 
     bool insert(const Key& key, const Value& value, const Tag& tag = Tag()) {
         Entry target{key, value, tag};
@@ -364,8 +335,6 @@ public:
         return true;
     }
 
-    // === 删除 ===
-
     bool erase(const Key& key, const Value& value, const Tag& tag = Tag()) {
         if (meta_.head_block_index == NULL_BLOCK) return false;
 
@@ -431,8 +400,6 @@ public:
         return false;
     }
 
-    // === 查找 ===
-
     template<class Func>
     bool find(const Key& key, Func callback) const {
         if (meta_.head_block_index == NULL_BLOCK) return false;
@@ -485,8 +452,6 @@ public:
 
         return found;
     }
-
-    // === 遍历 ===
 
     template<class Func>
     bool forEachValue(Func callback) const {
@@ -541,8 +506,6 @@ public:
         }
         return found;
     }
-
-    // === 清空 ===
 
     void clear() {
         header_file_.close();
