@@ -14,7 +14,7 @@ void LogParser::parse(const std::vector<std::string> &tokens, LogCommand &out) {
         if (tokens[1] != "finance")
             throw Error("bad log option");
 
-        out.type = LogCommandType::SHOW_FINANCE;
+        out.type = LogCommandType::kShowFinance;
 
         if (tokens.size() == 3) {
             long long count = 0;
@@ -27,16 +27,16 @@ void LogParser::parse(const std::vector<std::string> &tokens, LogCommand &out) {
     }
     else if (tokens[0] == "log") {
         if (tokens.size() != 1) throw Error("bad log format");
-        out.type = LogCommandType::LOG;
+        out.type = LogCommandType::kLog;
     }
     else if (tokens[0] == "report") {
         if (tokens.size() != 2) throw Error("bad report format");
 
         if (tokens[1] == "finance") {
-            out.type = LogCommandType::REPORT_FINANCE;
+            out.type = LogCommandType::kReportFinance;
         }
         else if (tokens[1] == "employee") {
-            out.type = LogCommandType::REPORT_EMPLOYEE;
+            out.type = LogCommandType::kReportEmployee;
         }
         else {
             throw Error("bad report option");

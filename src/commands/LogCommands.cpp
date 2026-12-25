@@ -13,7 +13,7 @@ void LogCommands::execute(const LogCommand &command,
     }
 
     switch (command.type) {
-        case LogCommandType::SHOW_FINANCE : {
+        case LogCommandType::kShowFinance : {
             if (command.mask & LogMask::COUNT) {
                 if (!logs_manager.showLastFinance(command.count)) {
                     throw Error("bad count");
@@ -23,15 +23,15 @@ void LogCommands::execute(const LogCommand &command,
             }
             break;
         }
-        case LogCommandType::REPORT_FINANCE : {
+        case LogCommandType::kReportFinance : {
             logs_manager.reportFinance();
             break;
         }
-        case LogCommandType::REPORT_EMPLOYEE : {
+        case LogCommandType::kReportEmployee : {
             logs_manager.reportEmployee();
             break;
         }
-        case LogCommandType::LOG : {
+        case LogCommandType::kLog : {
             logs_manager.reportOperation();
             break;
         }

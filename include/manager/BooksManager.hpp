@@ -7,7 +7,7 @@
 
 class BooksManager {
 private:
-    static constexpr long long NULL_BOOK = -1;
+    static constexpr long long kNullBook = -1;
 
     RecordArray<Book> book_dat_;
     UnrolledMap<ISBN, long long> book_idx_;

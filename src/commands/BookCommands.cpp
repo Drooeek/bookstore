@@ -15,25 +15,25 @@ void BookCommands::execute(const BookCommand &command,
     }
 
     switch (command.type) {
-        case BookCommandType::SHOW : {
+        case BookCommandType::kShow : {
             if (current_user.privilege < 1) {
                 throw Error("permission denied");
             }
 
-            if (command.mask & BookMask::ISBN) {
+            if (command.mask & BookMask::kISBN) {
                 books_manager.showByISBN(command.isbn);
-            } else if (command.mask & BookMask::NAME) {
+            } else if (command.mask & BookMask::kName) {
                 books_manager.showByBookName(command.name);
-            } else if (command.mask & BookMask::AUTHOR) {
+            } else if (command.mask & BookMask::kAuthor) {
                 books_manager.showByAuthor(command.author);
-            } else if (command.mask & BookMask::KEYWORD) {
+            } else if (command.mask & BookMask::kKeyword) {
                 books_manager.showByKeyword(command.keyword);
             } else {
                 books_manager.showAllBook();
             }
             break;
         }
-        case BookCommandType::SELECT : {
+        case BookCommandType::kSelect : {
             if (current_user.privilege < 3) {
                 throw Error("permission denied");
             }
@@ -44,7 +44,7 @@ void BookCommands::execute(const BookCommand &command,
             login_stack.push(current_user);
             break;
         }
-        case BookCommandType::BUY : {
+        case BookCommandType::kBuy : {
             if (current_user.privilege < 1) {
                 throw Error("permission denied");
             }
@@ -74,7 +74,7 @@ void BookCommands::execute(const BookCommand &command,
 
             break;
         }
-        case BookCommandType::MODIFY : {
+        case BookCommandType::kModify : {
             if (current_user.privilege < 3) {
                 throw Error("permission denied");
             }
@@ -85,7 +85,7 @@ void BookCommands::execute(const BookCommand &command,
             books_manager.findByISBN(current_user.selected_isbn, book);
             char old_isbn[21];
             strcpy(old_isbn, current_user.selected_isbn);
-            if (command.mask & BookMask::ISBN) {
+            if (command.mask & BookMask::kISBN) {
                 if (strcmp(command.isbn, book.isbn) == 0) {
                     throw Error("isbn unchanged");
                 }
@@ -95,16 +95,16 @@ void BookCommands::execute(const BookCommand &command,
                 }
                 strcpy(book.isbn, command.isbn);
             }
-            if (command.mask & BookMask::NAME) {
+            if (command.mask & BookMask::kName) {
                 strcpy(book.bookname, command.name);
             }
-            if (command.mask & BookMask::AUTHOR) {
+            if (command.mask & BookMask::kAuthor) {
                 strcpy(book.author, command.author);
             }
-            if (command.mask & BookMask::KEYWORD) {
+            if (command.mask & BookMask::kKeyword) {
                 strcpy(book.keyword, command.keyword);
             }
-            if (command.mask & BookMask::PRICE) {
+            if (command.mask & BookMask::kPrice) {
                 book.price = command.price;
             }
             books_manager.modifyBook(current_user.selected_isbn, book);
@@ -121,7 +121,7 @@ void BookCommands::execute(const BookCommand &command,
 
             break;
         }
-        case BookCommandType::IMPORT : {
+        case BookCommandType::kImport : {
             if (current_user.privilege < 3) {
                 throw Error("permission denied");
             }

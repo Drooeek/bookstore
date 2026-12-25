@@ -7,7 +7,7 @@ void UserParser::parse(const std::vector<std::string> &tokens, UserCommand &out)
     out = UserCommand{};
 
     if (tokens[0] == "su") {
-        out.type = UserCommandType::SU;
+        out.type = UserCommandType::kSu;
         if (tokens.size() != 2 && tokens.size() != 3) throw Error("bad su format");
 
         if (!Utils::isValidUserId(tokens[1])) throw Error("bad userid");
@@ -20,11 +20,11 @@ void UserParser::parse(const std::vector<std::string> &tokens, UserCommand &out)
         }
     }
     else if (tokens[0] == "logout") {
-        out.type = UserCommandType::LOGOUT;
+        out.type = UserCommandType::kLogout;
         if (tokens.size() != 1) throw Error("bad logout format");
     }
     else if (tokens[0] == "register") {
-        out.type = UserCommandType::REGISTER;
+        out.type = UserCommandType::kRegister;
         if (tokens.size() != 4) throw Error("bad register format");
 
         if (!Utils::isValidUserId(tokens[1])) throw Error("bad userid");
@@ -37,7 +37,7 @@ void UserParser::parse(const std::vector<std::string> &tokens, UserCommand &out)
         strcpy(out.username, tokens[3].c_str());
     }
     else if (tokens[0] == "passwd") {
-        out.type = UserCommandType::PASSWD;
+        out.type = UserCommandType::kPasswd;
 
         if (tokens.size() == 3) {
             if (!Utils::isValidUserId(tokens[1])) throw Error("bad userid");
@@ -62,7 +62,7 @@ void UserParser::parse(const std::vector<std::string> &tokens, UserCommand &out)
         }
     }
     else if (tokens[0] == "useradd") {
-        out.type = UserCommandType::USERADD;
+        out.type = UserCommandType::kUseradd;
         if (tokens.size() != 5) throw Error("bad useradd format");
 
         if (!Utils::isValidUserId(tokens[1])) throw Error("bad userid");
@@ -78,7 +78,7 @@ void UserParser::parse(const std::vector<std::string> &tokens, UserCommand &out)
         strcpy(out.username, tokens[4].c_str());
     }
     else if (tokens[0] == "delete") {
-        out.type = UserCommandType::DELETE;
+        out.type = UserCommandType::kDelete;
         if (tokens.size() != 2) throw Error("bad delete format");
 
         if (!Utils::isValidUserId(tokens[1])) throw Error("bad userid");

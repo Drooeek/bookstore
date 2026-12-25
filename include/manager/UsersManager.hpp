@@ -7,13 +7,13 @@
 
 class UsersManager {
 private:
-    static constexpr long long NULL_ACCOUNT = -1;
+    static constexpr long long kNullAccount = -1;
 
     RecordArray<Account> users_dat_;
     UnrolledMap<UserID, long long> users_idx_;
 
     void initalise();                                 // 创建 root 账户
-    long long findIndex(const char* userid) const ;   // 不存在返回 NULL_ACCOUNT
+    long long findIndex(const char* userid) const;   // 不存在返回 kNullAccount
     
 public:
     UsersManager();

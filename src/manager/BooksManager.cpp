@@ -32,7 +32,7 @@ void BooksManager::printBook(const Book& book) const {
 }
 
 bool BooksManager::findByISBN(const char* isbn, Book &out) const {
-    long long index = NULL_BOOK;
+    long long index = kNullBook;
     ISBN key(isbn);
     if (!book_idx_.find(key, [&](long long& tgt) {
         index = tgt;
@@ -42,7 +42,7 @@ bool BooksManager::findByISBN(const char* isbn, Book &out) const {
 }
 
 void BooksManager::selectBook(const char *isbn) {  // isbn 不存在时创建图书
-    long long index = NULL_BOOK;
+    long long index = kNullBook;
     ISBN key(isbn);
     if (!book_idx_.find(key, [&](long long &tgt){})) {
         Book book{};
@@ -53,7 +53,7 @@ void BooksManager::selectBook(const char *isbn) {  // isbn 不存在时创建图
 }
 
 bool BooksManager::modifyBook(const char *isbn, const Book& new_book) {
-    long long index = NULL_BOOK;
+    long long index = kNullBook;
     ISBN key(isbn);
     if (!book_idx_.find(key, [&](long long& tgt) {
         index = tgt;
@@ -99,7 +99,7 @@ bool BooksManager::modifyBook(const char *isbn, const Book& new_book) {
 }
 
 bool BooksManager::importBook(const char *isbn, long long quantity) {
-    long long index = NULL_BOOK;
+    long long index = kNullBook;
     ISBN key(isbn);
     if (!book_idx_.find(key, [&](long long& tgt) {
         index = tgt;
@@ -112,7 +112,7 @@ bool BooksManager::importBook(const char *isbn, long long quantity) {
 }
 
 bool BooksManager::buyBook(const char *isbn, long long quantity) {
-    long long index = NULL_BOOK;
+    long long index = kNullBook;
     ISBN key(isbn);
     if (!book_idx_.find(key, [&](long long& tgt) {
         index = tgt;

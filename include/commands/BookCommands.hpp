@@ -4,20 +4,24 @@
 #include "../manager/LogsManager.hpp"
 
 enum class BookCommandType {
-    SHOW, BUY, SELECT, MODIFY, IMPORT
+    kShow,
+    kBuy,
+    kSelect,
+    kModify,
+    kImport
 };
 
 namespace BookMask {
-    constexpr unsigned int ISBN     = 1u << 0;
-    constexpr unsigned int NAME     = 1u << 1;
-    constexpr unsigned int AUTHOR   = 1u << 2;
-    constexpr unsigned int KEYWORD  = 1u << 3;
-    constexpr unsigned int QUANTITY = 1u << 4;
-    constexpr unsigned int PRICE    = 1u << 5;
+    constexpr unsigned int kISBN     = 1u << 0;
+    constexpr unsigned int kName     = 1u << 1;
+    constexpr unsigned int kAuthor   = 1u << 2;
+    constexpr unsigned int kKeyword  = 1u << 3;
+    constexpr unsigned int kQuantity = 1u << 4;
+    constexpr unsigned int kPrice   = 1u << 5;
 };
 
 struct BookCommand {
-    BookCommandType type  = BookCommandType::SHOW;
+    BookCommandType type  = BookCommandType::kShow;
     unsigned int mask    = 0;
     char isbn[21]        = {};
     char name[241]        = {};

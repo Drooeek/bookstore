@@ -9,10 +9,10 @@
 template<class Key, class Value, class Tag = char>
 class UnrolledMap {
 private:
-    static constexpr long long BLOCK_CAPACITY = 64;
-    static constexpr long long NULL_BLOCK = -1;
-    static constexpr long long MERGE_LIMIT = BLOCK_CAPACITY * 3 / 4;
-    static constexpr long long BLOCK_CACHE_CAPACITY = 32;
+    static constexpr long long kBlockCapacity = 64;
+    static constexpr long long kNullBlock = -1;
+    static constexpr long long kMergeLimit = kBlockCapacity * 3 / 4;
+    static constexpr long long kCacheCapacity = 32;
 
     struct Entry {
         Key key;
@@ -36,7 +36,7 @@ private:
     };
 
     struct BlockBody {
-        Entry entries[BLOCK_CAPACITY];
+        Entry entries[kBlockCapacity];
     };
 
     struct Meta {
@@ -84,9 +84,9 @@ private:
         long long header_file_size = header_file_.tellg();
 
         if (header_file_size == 0) {
-            meta_.head_block_index = NULL_BLOCK;
+            meta_.head_block_index = kNullBlock;
             meta_.block_count = 0;
-            meta_.free_head_block_index = NULL_BLOCK;
+            meta_.free_head_block_index = kNullBlock;
             header_cache_.clear();
         } else {
             header_file_.clear();
@@ -142,7 +142,7 @@ private:
     long long allocateBlock(const BlockHeader& header, const BlockBody& body) {
         long long block_index;
 
-        if (meta_.free_head_block_index != NULL_BLOCK) {
+        if (meta_.free_head_block_index != kNullBlock) {
             // 复用空闲链头部
             block_index = meta_.free_head_block_index;
             ensureCacheCapacity(block_index);
@@ -160,7 +160,7 @@ private:
     }
 
     void freeBlock(long long block_index) {
-        if (block_index == NULL_BLOCK) return;
+        if (block_index == kNullBlock) return;
 
         // 缓存中若存在该块，必须清除，避免复用
         block_cache_.erase(block_index);
@@ -203,15 +203,15 @@ private:
     }
 
     void mergeBlock(long long block_index) {
-        if (block_index == NULL_BLOCK) return;
+        if (block_index == kNullBlock) return;
 
         BlockHeader cur_header = header_cache_[block_index];
         long long next_block_index = cur_header.next_block_index;
-        if (next_block_index == NULL_BLOCK) return;
+        if (next_block_index == kNullBlock) return;
 
         BlockHeader next_header = header_cache_[next_block_index];
 
-        if (cur_header.count + next_header.count <= MERGE_LIMIT) {
+        if (cur_header.count + next_header.count <= kMergeLimit) {
             BlockBody cur_body;
             readBlockBody(block_index, cur_body);
 
@@ -236,7 +236,7 @@ public:
     explicit UnrolledMap(const std::string& filename = "unrolled_map")
         : header_filename_(filename + ".hdr"),
           body_filename_(filename + ".dat"),
-          block_cache_(BLOCK_CACHE_CAPACITY)
+          block_cache_(kCacheCapacity)
     {
         initialise();
     }
@@ -254,9 +254,9 @@ public:
         Entry target{key, value, tag};
 
         // 空表：创建首个块
-        if (meta_.head_block_index == NULL_BLOCK) {
+        if (meta_.head_block_index == kNullBlock) {
             BlockHeader header;
-            header.next_block_index = NULL_BLOCK;
+            header.next_block_index = kNullBlock;
             header.count = 1;
             header.max_entry = target;
 
@@ -267,10 +267,10 @@ public:
             return true;
         }
 
-        long long prev_block_index = NULL_BLOCK;
+        long long prev_block_index = kNullBlock;
         long long cur_block_index = meta_.head_block_index;
 
-        while (cur_block_index != NULL_BLOCK) {
+        while (cur_block_index != kNullBlock) {
             BlockHeader header = header_cache_[cur_block_index];
 
             // 目标可能位于当前块
@@ -306,7 +306,7 @@ public:
                 writeBlockBody(cur_block_index, body);
 
                 // 装满后裂块
-                if (header.count == BLOCK_CAPACITY) {
+                if (header.count == kBlockCapacity) {
                     splitBlock(cur_block_index);
                 }
                 return true;
@@ -329,20 +329,20 @@ public:
         header_cache_[prev_block_index] = header;
         writeBlockBody(prev_block_index, body);
 
-        if (header.count == BLOCK_CAPACITY) {
+        if (header.count == kBlockCapacity) {
             splitBlock(prev_block_index);
         }
         return true;
     }
 
     bool erase(const Key& key, const Value& value, const Tag& tag = Tag()) {
-        if (meta_.head_block_index == NULL_BLOCK) return false;
+        if (meta_.head_block_index == kNullBlock) return false;
 
         Entry target{key, value, tag};
-        long long prev_block_index = NULL_BLOCK;
+        long long prev_block_index = kNullBlock;
         long long cur_block_index = meta_.head_block_index;
 
-        while (cur_block_index != NULL_BLOCK) {
+        while (cur_block_index != kNullBlock) {
             BlockHeader header = header_cache_[cur_block_index];
 
             if (header.count > 0 && !(header.max_entry < target)) {
@@ -372,7 +372,7 @@ public:
                 if (header.count == 0) {
                     long long next_block_index = header.next_block_index;
 
-                    if (prev_block_index == NULL_BLOCK) {
+                    if (prev_block_index == kNullBlock) {
                         meta_.head_block_index = next_block_index;
                     } else {
                         BlockHeader prev_header = header_cache_[prev_block_index];
@@ -402,12 +402,12 @@ public:
 
     template<class Func>
     bool find(const Key& key, Func callback) const {
-        if (meta_.head_block_index == NULL_BLOCK) return false;
+        if (meta_.head_block_index == kNullBlock) return false;
 
         bool found = false;
         long long cur_block_index = meta_.head_block_index;
 
-        while (cur_block_index != NULL_BLOCK) {
+        while (cur_block_index != kNullBlock) {
             BlockHeader header = header_cache_[cur_block_index];
 
             if (header.count == 0) {
@@ -455,14 +455,14 @@ public:
 
     template<class Func>
     bool forEachValue(Func callback) const {
-        if (meta_.head_block_index == NULL_BLOCK) {
+        if (meta_.head_block_index == kNullBlock) {
             return false;
         }
 
         bool found = false;
         long long cur = meta_.head_block_index;
 
-        while (cur != NULL_BLOCK) {
+        while (cur != kNullBlock) {
             const BlockHeader& header = header_cache_[cur];
 
             if (header.count > 0) {
@@ -482,14 +482,14 @@ public:
 
     template<class Func>
     bool forEachEntry(Func callback) const {
-        if (meta_.head_block_index == NULL_BLOCK) {
+        if (meta_.head_block_index == kNullBlock) {
             return false;
         }
 
         bool found = false;
         long long cur = meta_.head_block_index;
 
-        while (cur != NULL_BLOCK) {
+        while (cur != kNullBlock) {
             const BlockHeader& header = header_cache_[cur];
 
             if (header.count > 0) {

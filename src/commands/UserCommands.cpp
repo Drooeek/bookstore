@@ -13,12 +13,12 @@ void UserCommands::execute(const UserCommand &command,
     }
 
     switch (command.type) {
-        case UserCommandType::SU : {
+        case UserCommandType::kSu : {
             Account account{};
             if(!users_manager.findByUserID(command.userid, account)) {
                 throw Error("user not found");
             }
-            if (command.mask & UserMask::PASSWORD) {
+            if (command.mask & UserMask::kPassword) {
                 if (strcmp(command.password, account.password) != 0) {
                     throw Error("incorrect password");
                 }
@@ -44,7 +44,7 @@ void UserCommands::execute(const UserCommand &command,
 
             break;
         }
-        case UserCommandType::LOGOUT : {
+        case UserCommandType::kLogout : {
             if (login_stack.empty()) {
                 throw Error("no login account");
             }
@@ -60,7 +60,7 @@ void UserCommands::execute(const UserCommand &command,
 
             break;
         }
-        case UserCommandType::REGISTER : {
+        case UserCommandType::kRegister : {
             Account account{};
             strcpy(account.userid, command.userid);
             strcpy(account.password, command.password);
@@ -79,7 +79,7 @@ void UserCommands::execute(const UserCommand &command,
 
             break;
         }
-        case UserCommandType::PASSWD : {
+        case UserCommandType::kPasswd : {
             if (current_user.privilege < 1) {
                 throw Error("permission denied");
             }
@@ -87,7 +87,7 @@ void UserCommands::execute(const UserCommand &command,
             if (!users_manager.findByUserID(command.userid, account)) {
                 throw Error("user not found");
             }
-            if (command.mask & UserMask::PASSWORD) {
+            if (command.mask & UserMask::kPassword) {
                 if (strcmp(command.password, account.password) != 0) {
                     throw Error("incorrect password");
                 }
@@ -110,7 +110,7 @@ void UserCommands::execute(const UserCommand &command,
 
             break;
         }
-        case UserCommandType::USERADD : {
+        case UserCommandType::kUseradd : {
             if (current_user.privilege < 3 || current_user.privilege <= command.privilege) {
                 throw Error("permission denied");
             }
@@ -132,7 +132,7 @@ void UserCommands::execute(const UserCommand &command,
 
             break;            
         }
-        case UserCommandType::DELETE : {
+        case UserCommandType::kDelete : {
             if (current_user.privilege < 7) {
                 throw Error("permission denied");
             }

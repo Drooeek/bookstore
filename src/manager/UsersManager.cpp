@@ -17,7 +17,7 @@ void UsersManager::clear() {
 }
 
 void UsersManager::initalise() {
-    if (findIndex("root") != NULL_ACCOUNT) return;
+    if (findIndex("root") != kNullAccount) return;
 
     Account root{};
     strcpy(root.userid, "root");
@@ -28,7 +28,7 @@ void UsersManager::initalise() {
 }
 
 long long UsersManager::findIndex(const char* userid) const {
-    long long index = NULL_ACCOUNT;
+    long long index = kNullAccount;
     UserID key(userid);
     users_idx_.find(key, [&](long long &tgt) {
         index = tgt;
@@ -38,7 +38,7 @@ long long UsersManager::findIndex(const char* userid) const {
 
 bool UsersManager::findByUserID(const char *userid, Account &out) const {
     long long index = findIndex(userid);
-    if (index == NULL_ACCOUNT) {
+    if (index == kNullAccount) {
         return false;
     }
     users_dat_.get(index, out);
@@ -46,7 +46,7 @@ bool UsersManager::findByUserID(const char *userid, Account &out) const {
 }
 
 bool UsersManager::addUser(const Account &account) {
-    if (findIndex(account.userid) != NULL_ACCOUNT) {
+    if (findIndex(account.userid) != kNullAccount) {
         return false;
     }
     long long index = users_dat_.append(account);
@@ -57,7 +57,7 @@ bool UsersManager::addUser(const Account &account) {
 
 bool UsersManager::updateUser(const Account &account) {
     long long index = findIndex(account.userid);
-    if (index == NULL_ACCOUNT) {
+    if (index == kNullAccount) {
         return false;
     }
     users_dat_.update(index, account);
@@ -66,7 +66,7 @@ bool UsersManager::updateUser(const Account &account) {
 
 bool UsersManager::removeUser(const char *userid) {
     long long index = findIndex(userid);
-    if (index == NULL_ACCOUNT) {
+    if (index == kNullAccount) {
         return false;
     }
     users_dat_.erase(index);

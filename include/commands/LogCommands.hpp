@@ -3,10 +3,10 @@
 #include "../manager/LogsManager.hpp"
 
 enum class LogCommandType : int {
-    SHOW_FINANCE,
-    LOG,
-    REPORT_FINANCE,
-    REPORT_EMPLOYEE
+    kShowFinance,
+    kLog,
+    kReportFinance,
+    kReportEmployee
 };
 
 namespace LogMask {
@@ -14,7 +14,7 @@ namespace LogMask {
 }
 
 struct LogCommand {
-    LogCommandType type  = LogCommandType::SHOW_FINANCE;
+    LogCommandType type  = LogCommandType::kShowFinance;
     unsigned int mask    = 0;
     long long count      = 0;
 };

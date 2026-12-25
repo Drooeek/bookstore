@@ -4,20 +4,20 @@
 #include "../manager/LogsManager.hpp"
 
 enum class UserCommandType : int {
-    SU,
-    LOGOUT,
-    REGISTER,
-    PASSWD,
-    USERADD,
-    DELETE
+    kSu,
+    kLogout,
+    kRegister,
+    kPasswd,
+    kUseradd,
+    kDelete
 };
 
 namespace UserMask {
-    constexpr unsigned int PASSWORD = 1u << 0;
+    constexpr unsigned int kPassword = 1u << 0;
 }
 
 struct UserCommand {
-    UserCommandType type   = UserCommandType::SU;
+    UserCommandType type   = UserCommandType::kSu;
     unsigned int mask      = 0;
     char userid[31]        = {};
     char password[31]      = {};

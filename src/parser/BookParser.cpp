@@ -9,7 +9,7 @@ void BookParser::parse(const std::vector<std::string> &tokens, BookCommand &out)
     if (tokens.empty()) throw Error("empty command");
 
     if (tokens[0] == "show") {
-        out.type = BookCommandType::SHOW;
+        out.type = BookCommandType::kShow;
 
         if (tokens.size() == 1) return;
         if (tokens.size() != 2) throw Error("bad show format");
@@ -58,7 +58,7 @@ void BookParser::parse(const std::vector<std::string> &tokens, BookCommand &out)
         }
     }
     else if (tokens[0] == "buy") {
-        out.type = BookCommandType::BUY;
+        out.type = BookCommandType::kBuy;
         if (tokens.size() != 3) throw Error("bad buy format");
 
         if (!Utils::isValidISBN(tokens[1])) throw Error("bad isbn");
@@ -70,14 +70,14 @@ void BookParser::parse(const std::vector<std::string> &tokens, BookCommand &out)
         out.quantity = quantity;
     }
     else if (tokens[0] == "select") {
-        out.type = BookCommandType::SELECT;
+        out.type = BookCommandType::kSelect;
         if (tokens.size() != 2) throw Error("bad select format");
 
         if (!Utils::isValidISBN(tokens[1])) throw Error("bad isbn");
         strcpy(out.isbn, tokens[1].c_str());
     }
     else if (tokens[0] == "modify") {
-        out.type = BookCommandType::MODIFY;
+        out.type = BookCommandType::kModify;
         if (tokens.size() < 2) throw Error("bad modify format");
 
         bool seen_isbn = false;
@@ -156,7 +156,7 @@ void BookParser::parse(const std::vector<std::string> &tokens, BookCommand &out)
         }
     }
     else if (tokens[0] == "import") {
-        out.type = BookCommandType::IMPORT;
+        out.type = BookCommandType::kImport;
         if (tokens.size() != 3) throw Error("bad import format");
 
         long long quantity = 0;

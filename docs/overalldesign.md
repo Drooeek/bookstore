@@ -380,56 +380,58 @@ struct Keyword {
 ```cpp
 // ========== UserCommand ==========
 
-enum class BookCommandType {
-    SHOW, BUY, SELECT, MODIFY, IMPORT
+enum class UserCommandType : int {
+    kSu,
+    kLogout,
+    kRegister,
+    kPasswd,
+    kUseradd,
+    kDelete
 };
 
-namespace BookMask {
-    constexpr unsigned int ISBN     = 1u << 0;
-    constexpr unsigned int NAME     = 1u << 1;
-    constexpr unsigned int AUTHOR   = 1u << 2;
-    constexpr unsigned int KEYWORD  = 1u << 3;
-    constexpr unsigned int QUANTITY = 1u << 4;
-    constexpr unsigned int PRICE    = 1u << 5;
+namespace UserMask {
+    constexpr unsigned int kPassword = 1u << 0;
+}
+
+struct UserCommand {
+    UserCommandType type   = UserCommandType::kSu;
+    unsigned int mask      = 0;
+    char userid[31]        = {};
+    char password[31]      = {};
+    char new_password[31]  = {};
+    char username[31]      = {};
+    int privilege          = 0;
 };
 
-struct BookCommand {
-    BookCommandType type  = BookCommandType::SHOW;
-    unsigned int mask    = 0;
-    char isbn[21]        = {};
-    char name[61]        = {};
-    char author[61]      = {};
-    char keyword[61]     = {};
-    long long quantity   = 0;
-    long long price      = 0;
-    long long total_cost = 0;
-};
-
-class BookCommands {
+class UserCommands {
 public:
-    static void execute(const BookCommand &command,
-                        LoginStack &login_stack,
-                        BooksManager &books_manager,
-                        LogsManager &logs_manager);
+    static void execute(const UserCommand &command,
+                 LoginStack &login_stack,
+                 UsersManager &users_manager,
+                 LogsManager &logs_manager);
 };
 
 // ========== BookCommand ==========
 
 enum class BookCommandType {
-    SHOW, BUY, SELECT, MODIFY, IMPORT
+    kShow,
+    kBuy,
+    kSelect,
+    kModify,
+    kImport
 };
 
 namespace BookMask {
-    constexpr unsigned int ISBN     = 1u << 0;
-    constexpr unsigned int NAME     = 1u << 1;
-    constexpr unsigned int AUTHOR   = 1u << 2;
-    constexpr unsigned int KEYWORD  = 1u << 3;
-    constexpr unsigned int QUANTITY = 1u << 4;
-    constexpr unsigned int PRICE    = 1u << 5;
+    constexpr unsigned int kISBN     = 1u << 0;
+    constexpr unsigned int kName     = 1u << 1;
+    constexpr unsigned int kAuthor   = 1u << 2;
+    constexpr unsigned int kKeyword  = 1u << 3;
+    constexpr unsigned int kQuantity = 1u << 4;
+    constexpr unsigned int kPrice   = 1u << 5;
 };
 
 struct BookCommand {
-    BookCommandType type  = BookCommandType::SHOW;
+    BookCommandType type  = BookCommandType::kShow;
     unsigned int mask    = 0;
     char isbn[21]        = {};
     char name[61]        = {};
@@ -451,10 +453,10 @@ public:
 // ========== LogCommand ==========
 
 enum class LogCommandType : int {
-    SHOW_FINANCE,
-    LOG,
-    REPORT_FINANCE,
-    REPORT_EMPLOYEE
+    kShowFinance,
+    kLog,
+    kReportFinance,
+    kReportEmployee
 };
 
 namespace LogMask {
@@ -462,7 +464,7 @@ namespace LogMask {
 }
 
 struct LogCommand {
-    LogCommandType type  = LogCommandType::SHOW_FINANCE;
+    LogCommandType type  = LogCommandType::kShowFinance;
     unsigned int mask    = 0;
     long long count      = 0;
 };

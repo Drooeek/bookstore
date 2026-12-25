@@ -7,9 +7,9 @@
 template<class T>
 class RecordArray {
 private:
-    static constexpr long long NULL_BLOCK = -1;
-    static constexpr long long BLOCK_SIZE = sizeof(T);
-    static constexpr long long BLOCK_CACHE_CAPACITY = 2048;
+    static constexpr long long kNullBlock = -1;
+    static constexpr long long kBlockSize = sizeof(T);
+    static constexpr long long kCacheCapacity = 1024;
 
     static_assert(sizeof(T) >= sizeof(long long),
                   "RecordArray: T must be no smaller than long long to store a free-list pointer");
@@ -30,7 +30,7 @@ private:
     mutable LRUCache<long long, Block> cache_; // write-back
 
     long long blockOffset(long long block_index) const {
-        return (long long)sizeof(Meta) + block_index * BLOCK_SIZE;
+        return (long long)sizeof(Meta) + block_index * kBlockSize;
     }
 
     bool validIndex(long long block_index) const {
@@ -68,7 +68,7 @@ private:
         long long file_size = (long long)file_.tellg();
 
         if (file_size == 0) {
-            meta_.free_head_index = NULL_BLOCK;
+            meta_.free_head_index = kNullBlock;
             meta_.block_count = 0;
             saveMeta();
         } else {
@@ -91,7 +91,7 @@ private:
 public:
     explicit RecordArray(const std::string& filename = "record_array")
         : filename_(filename),
-          cache_(BLOCK_CACHE_CAPACITY, [&](long long index, const Block& b) {
+          cache_(kCacheCapacity, [&](long long index, const Block& b) {
                      if (b.dirty) writeBlock(index, b.entry);
                  })
     {
@@ -128,9 +128,9 @@ public:
     long long append(const T& t) {
         long long block_index;
 
-        if (meta_.free_head_index != NULL_BLOCK) {
+        if (meta_.free_head_index != kNullBlock) {
             block_index = meta_.free_head_index;
-            long long next_free = NULL_BLOCK;
+            long long next_free = kNullBlock;
             file_.clear();
             file_.seekg(blockOffset(block_index), std::ios::beg);
             file_.read(reinterpret_cast<char*>(&next_free), sizeof(long long));
