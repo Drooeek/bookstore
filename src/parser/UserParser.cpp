@@ -1,6 +1,7 @@
 #include "../../include/parser/UserParser.hpp"
 #include "../../include/utils/Error.hpp"
 #include "../../include/utils/Utils.hpp"
+#include "commands/UserCommands.hpp"
 #include <cstring>
 
 void UserParser::parse(const std::vector<std::string> &tokens, UserCommand &out) {
@@ -16,7 +17,7 @@ void UserParser::parse(const std::vector<std::string> &tokens, UserCommand &out)
         if (tokens.size() == 3) {
             if (!Utils::isValidPassword(tokens[2])) throw Error("bad password");
             strcpy(out.password, tokens[2].c_str());
-            out.mask |= UserMask::PASSWORD;
+            out.mask |= UserMask::kPassword;
         }
     }
     else if (tokens[0] == "logout") {
@@ -52,7 +53,7 @@ void UserParser::parse(const std::vector<std::string> &tokens, UserCommand &out)
 
             if (!Utils::isValidPassword(tokens[2])) throw Error("bad current password");
             strcpy(out.password, tokens[2].c_str());
-            out.mask |= UserMask::PASSWORD;
+            out.mask |= UserMask::kPassword;
 
             if (!Utils::isValidPassword(tokens[3])) throw Error("bad new password");
             strcpy(out.new_password, tokens[3].c_str());

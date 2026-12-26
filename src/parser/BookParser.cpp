@@ -1,6 +1,7 @@
 #include "../../include/parser/BookParser.hpp"
 #include "../../include/utils/Error.hpp"
 #include "../../include/utils/Utils.hpp"
+#include "commands/BookCommands.hpp"
 #include <cstring>
 
 void BookParser::parse(const std::vector<std::string> &tokens, BookCommand &out) {
@@ -20,7 +21,7 @@ void BookParser::parse(const std::vector<std::string> &tokens, BookCommand &out)
             std::string value = s.substr(6);
             if (!Utils::isValidISBN(value)) throw Error("bad isbn");
 
-            out.mask |= BookMask::ISBN;
+            out.mask |= BookMask::kISBN;
             strcpy(out.isbn, value.c_str());
         }
         else if (s.find("-name=", 0) == 0) {
@@ -30,7 +31,7 @@ void BookParser::parse(const std::vector<std::string> &tokens, BookCommand &out)
             value = value.substr(1, value.size() - 2);
             if (!Utils::isValidBookName(value)) throw Error("bad book name");
 
-            out.mask |= BookMask::NAME;
+            out.mask |= BookMask::kName;
             strcpy(out.name, value.c_str());
         }
         else if (s.find("-author=", 0) == 0) {
@@ -40,7 +41,7 @@ void BookParser::parse(const std::vector<std::string> &tokens, BookCommand &out)
             value = value.substr(1, value.size() - 2);
             if (!Utils::isValidAuthor(value)) throw Error("bad author");
 
-            out.mask |= BookMask::AUTHOR;
+            out.mask |= BookMask::kAuthor;
             strcpy(out.author, value.c_str());
         }
         else if (s.find("-keyword=", 0) == 0) {
@@ -50,7 +51,7 @@ void BookParser::parse(const std::vector<std::string> &tokens, BookCommand &out)
             value = value.substr(1, value.size() - 2);
             if (!Utils::isValidSingleKeyword(value)) throw Error("bad keyword");
 
-            out.mask |= BookMask::KEYWORD;
+            out.mask |= BookMask::kKeyword;
             strcpy(out.keyword, value.c_str());
         }
         else {
@@ -96,7 +97,7 @@ void BookParser::parse(const std::vector<std::string> &tokens, BookCommand &out)
                 std::string value = s.substr(6);
                 if (!Utils::isValidISBN(value)) throw Error("bad isbn");
 
-                out.mask |= BookMask::ISBN;
+                out.mask |= BookMask::kISBN;
                 strcpy(out.isbn, value.c_str());
             }
             else if (s.find("-name=", 0) == 0) {
@@ -109,7 +110,7 @@ void BookParser::parse(const std::vector<std::string> &tokens, BookCommand &out)
                 value = value.substr(1, value.size() - 2);
                 if (!Utils::isValidBookName(value)) throw Error("bad book name");
 
-                out.mask |= BookMask::NAME;
+                out.mask |= BookMask::kName;
                 strcpy(out.name, value.c_str());
             }
             else if (s.find("-author=", 0) == 0) {
@@ -122,7 +123,7 @@ void BookParser::parse(const std::vector<std::string> &tokens, BookCommand &out)
                 value = value.substr(1, value.size() - 2);
                 if (!Utils::isValidAuthor(value)) throw Error("bad author");
 
-                out.mask |= BookMask::AUTHOR;
+                out.mask |= BookMask::kAuthor;
                 strcpy(out.author, value.c_str());
             }
             else if (s.find("-keyword=", 0) == 0) {
@@ -135,7 +136,7 @@ void BookParser::parse(const std::vector<std::string> &tokens, BookCommand &out)
                 value = value.substr(1, value.size() - 2);
                 if (!Utils::isValidKeyword(value)) throw Error("bad keyword");
 
-                out.mask |= BookMask::KEYWORD;
+                out.mask |= BookMask::kKeyword;
                 strcpy(out.keyword, value.c_str());
             }
             else if (s.find("-price=", 0) == 0) {
@@ -147,7 +148,7 @@ void BookParser::parse(const std::vector<std::string> &tokens, BookCommand &out)
                 if (!Utils::validMoney(value, price) || price < 0)
                     throw Error("bad price");
 
-                out.mask |= BookMask::PRICE;
+                out.mask |= BookMask::kPrice;
                 out.price = price;
             }
             else {
