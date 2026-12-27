@@ -41,8 +41,9 @@ void LogsManager::appendFinance(const FinanceRecord &record) {
 void LogsManager::appendOperation(const OperationRecord &record) {
     long long index = operation_dat_.append(record);
     if (record.is_work) {
+        work_order_++;
         UserID key(record.userid);
-        operation_idx_.insert(key, index);
+        operation_idx_.insert(key, index, work_order_);
     }
 }
 

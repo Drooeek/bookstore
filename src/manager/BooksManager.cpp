@@ -5,7 +5,6 @@
 #include <cstring>
 #include <iostream>
 
-
 BooksManager::BooksManager()
     : book_dat_(dataPath("book.dat")),
       book_idx_(dataPath("isbn.idx")),
