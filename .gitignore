@@ -16,4 +16,5 @@ data/*
 # IDE
 .vscode/
 .cache/
+.qtcreator/
 

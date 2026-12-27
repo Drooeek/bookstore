@@ -9,6 +9,6 @@
 #endif
 
 inline std::string dataPath(const std::string &name) {
-    return name;
-    //return (std::filesystem::path(DATA_DIR) / name).string();
+    // return name;
+    return (std::filesystem::path(DATA_DIR) / name).string();
 }

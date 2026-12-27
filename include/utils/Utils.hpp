@@ -195,7 +195,7 @@ public:
              + static_cast<char>('0' + fraction % 10);
     }
 
-    static std::vector<std::string> split(std::string &line) {
+    static std::vector<std::string> split(const std::string &line) {
         std::vector<std::string> tokens;
 
         std::size_t left = 0;
