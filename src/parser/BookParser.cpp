@@ -170,6 +170,10 @@ void BookParser::parse(const std::vector<std::string> &tokens, BookCommand &out)
             throw Error("bad total cost");
         out.total_cost = total_cost;
     }
+    else if (tokens[0] == "clear") {
+        if (tokens.size() != 1) throw Error("bad clear format");
+        out.type = BookCommandType::kClear;
+    }
     else {
         throw Error("bad operation");
     }

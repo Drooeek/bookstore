@@ -9,7 +9,8 @@ enum class UserCommandType : int {
     kRegister,
     kPasswd,
     kUseradd,
-    kDelete
+    kDelete,
+    kClear
 };
 
 namespace UserMask {

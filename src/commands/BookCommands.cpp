@@ -150,5 +150,13 @@ void BookCommands::execute(const BookCommand &command,
             
             break;
         }
+        case BookCommandType::kClear : {
+            if (current_user.privilege < 7) {
+                throw Error("permission denied");
+            }
+            books_manager.clear();
+
+            break;
+        }
     }
 }

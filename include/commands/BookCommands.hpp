@@ -8,7 +8,8 @@ enum class BookCommandType {
     kBuy,
     kSelect,
     kModify,
-    kImport
+    kImport,
+    kClear
 };
 
 namespace BookMask {

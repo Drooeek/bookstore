@@ -85,6 +85,10 @@ void UserParser::parse(const std::vector<std::string> &tokens, UserCommand &out)
         if (!Utils::isValidUserId(tokens[1])) throw Error("bad userid");
         strcpy(out.userid, tokens[1].c_str());
     }
+    else if (tokens[0] == "clear") {
+        if (tokens.size() != 1) throw Error("bad clear format");
+        out.type = UserCommandType::kClear;
+    }
     else {
         throw Error("bad operation");
     }

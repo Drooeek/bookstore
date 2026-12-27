@@ -151,5 +151,13 @@ void UserCommands::execute(const UserCommand &command,
 
             break;
         }
+        case UserCommandType::kClear : {
+            if (current_user.privilege < 7) {
+                throw Error("permission denied");
+            }
+            users_manager.clear();
+
+            break;
+        }
     }
 }

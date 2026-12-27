@@ -6,7 +6,8 @@ enum class LogCommandType : int {
     kShowFinance,
     kLog,
     kReportFinance,
-    kReportEmployee
+    kReportEmployee,
+    kClear
 };
 
 namespace LogMask {

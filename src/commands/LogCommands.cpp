@@ -35,5 +35,13 @@ void LogCommands::execute(const LogCommand &command,
             logs_manager.reportOperation();
             break;
         }
+        case LogCommandType::kClear : {
+            if (current_user.privilege < 7) {
+                throw Error("permission denied");
+            }
+            logs_manager.clear();
+
+            break;
+        }
     }
 }

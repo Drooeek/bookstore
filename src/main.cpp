@@ -85,6 +85,31 @@ int main() {
                     logs_manager
                 );
             }
+            else if (op == "clear") {
+                UserCommand command1;
+                UserParser::parse(tokens, command1);
+                UserCommands::execute(
+                    command1,
+                    login_stack,
+                    users_manager,
+                    logs_manager
+                );
+                BookCommand command2;
+                BookParser::parse(tokens, command2);
+                BookCommands::execute(
+                    command2,
+                    login_stack,
+                    books_manager,
+                    logs_manager
+                );
+                LogCommand command3;
+                LogParser::parse(tokens, command3);
+                LogCommands::execute(
+                    command3,
+                    login_stack,
+                    logs_manager
+                );
+            }
             else {
                 throw Error("bad operation");
             }

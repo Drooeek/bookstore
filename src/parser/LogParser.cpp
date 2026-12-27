@@ -42,6 +42,10 @@ void LogParser::parse(const std::vector<std::string> &tokens, LogCommand &out) {
             throw Error("bad report option");
         }
     }
+    else if (tokens[0] == "clear") {
+        if (tokens.size() != 1) throw Error("bad clear format");
+        out.type = LogCommandType::kClear;
+    }
     else {
         throw Error("bad operation");
     }
