@@ -1,7 +1,7 @@
 #pragma once
 
 #include <string>
-#include "../commands/LogCommands.hpp"
+#include "commands/LogCommands.hpp"
 
 class LogParser {
 public:

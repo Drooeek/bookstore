@@ -1,6 +1,6 @@
-#include "../../include/parser/LogParser.hpp"
-#include "../../include/utils/Error.hpp"
-#include "../../include/utils/Utils.hpp"
+#include "parser/LogParser.hpp"
+#include "utils/Error.hpp"
+#include "utils/Utils.hpp"
 
 void LogParser::parse(const std::vector<std::string> &tokens, LogCommand &out) {
     out = LogCommand{};

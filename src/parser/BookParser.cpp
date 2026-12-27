@@ -1,6 +1,6 @@
-#include "../../include/parser/BookParser.hpp"
-#include "../../include/utils/Error.hpp"
-#include "../../include/utils/Utils.hpp"
+#include "parser/BookParser.hpp"
+#include "utils/Error.hpp"
+#include "utils/Utils.hpp"
 #include "commands/BookCommands.hpp"
 #include <cstring>
 

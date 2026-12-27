@@ -1,5 +1,5 @@
-#include "../../include/commands/LogCommands.hpp"
-#include "../../include/utils/Error.hpp"
+#include "commands/LogCommands.hpp"
+#include "utils/Error.hpp"
 
 void LogCommands::execute(const LogCommand &command,
                           LoginStack &login_stack,

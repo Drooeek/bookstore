@@ -1,5 +1,5 @@
-#include "../../include/commands/UserCommands.hpp"
-#include "../../include/utils/Error.hpp"
+#include "commands/UserCommands.hpp"
+#include "utils/Error.hpp"
 #include <cstdio>
 #include <cstring>
 

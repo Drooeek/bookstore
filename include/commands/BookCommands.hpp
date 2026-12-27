@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../manager/BooksManager.hpp"
-#include "../manager/LogsManager.hpp"
+#include "manager/BooksManager.hpp"
+#include "manager/LogsManager.hpp"
 
 enum class BookCommandType {
     kShow,

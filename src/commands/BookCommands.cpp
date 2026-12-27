@@ -1,6 +1,6 @@
-#include "../../include/commands/BookCommands.hpp"
-#include "../../include/utils/Error.hpp"
-#include "../../include/utils/Utils.hpp"
+#include "commands/BookCommands.hpp"
+#include "utils/Error.hpp"
+#include "utils/Utils.hpp"
 #include <cstdio>
 #include <cstring>
 #include <iostream>

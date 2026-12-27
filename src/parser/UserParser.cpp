@@ -1,6 +1,6 @@
-#include "../../include/parser/UserParser.hpp"
-#include "../../include/utils/Error.hpp"
-#include "../../include/utils/Utils.hpp"
+#include "parser/UserParser.hpp"
+#include "utils/Error.hpp"
+#include "utils/Utils.hpp"
 #include "commands/UserCommands.hpp"
 #include <cstring>
 

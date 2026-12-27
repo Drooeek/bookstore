@@ -1,6 +1,6 @@
-#include "../../include/manager/BooksManager.hpp"
-#include "../../include/utils/Utils.hpp"
-#include "../../include/utils/DataPath.hpp"
+#include "manager/BooksManager.hpp"
+#include "utils/Utils.hpp"
+#include "utils/DataPath.hpp"
 #include "Key.hpp"
 #include <cstring>
 #include <iostream>

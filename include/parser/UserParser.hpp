@@ -1,7 +1,7 @@
 #pragma once
 
 #include <string>
-#include "../commands/UserCommands.hpp"
+#include "commands/UserCommands.hpp"
 
 class UserParser {
 public:

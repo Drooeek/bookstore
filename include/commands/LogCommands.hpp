@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../manager/LogsManager.hpp"
+#include "manager/LogsManager.hpp"
 
 enum class LogCommandType : int {
     kShowFinance,

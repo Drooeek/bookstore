@@ -1,6 +1,5 @@
-#include "../../include/manager/UsersManager.hpp"
-#include "../../include/utils/DataPath.hpp"
-#include <vector>
+#include "manager/UsersManager.hpp"
+#include "utils/DataPath.hpp"
 
 UsersManager::UsersManager() 
     : users_dat_(dataPath("users.dat")),

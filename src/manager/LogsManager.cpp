@@ -1,6 +1,6 @@
-#include "../../include/manager/LogsManager.hpp"
-#include "../../include/utils/Utils.hpp"
-#include "../../include/utils/DataPath.hpp"
+#include "manager/LogsManager.hpp"
+#include "utils/Utils.hpp"
+#include "utils/DataPath.hpp"
 #include "Key.hpp"
 #include <iostream>
  

@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../manager/UsersManager.hpp"
-#include "../manager/LogsManager.hpp"
+#include "manager/UsersManager.hpp"
+#include "manager/LogsManager.hpp"
 
 enum class UserCommandType : int {
     kSu,
