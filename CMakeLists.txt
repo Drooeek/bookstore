@@ -42,7 +42,8 @@ target_compile_definitions(code PRIVATE DATA_DIR="${DATA_DIR}")
 target_link_libraries(code PRIVATE bookstore_core)
 
 # GUI 版
-add_executable(bookstore_gui
-    gui/main.cpp
-)
-target_link_libraries(bookstore_gui PRIVATE bookstore_core Qt6::Widgets)
+option(BUILD_BOOKSTORE_GUI "Build Qt GUI" ON)
+
+if(BUILD_BOOKSTORE_GUI)
+    add_subdirectory(gui)
+endif()

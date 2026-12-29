@@ -74,9 +74,11 @@ Bookstore-2025/
 │   │   ├── BooksManager.hpp
 │   │   └── LogsManager.hpp
 │   ├── utils/
+│   │   ├── DataPath.hpp
 │   │   ├── Error.hpp
 │   │   ├── UnrolledMap.hpp
 │   │   ├── RecordArray.hpp
+│   │   ├── Utf8.hpp
 │   │   └── Utils.hpp
 │   ├── Key.hpp
 │   └── Model.hpp
@@ -93,13 +95,11 @@ Bookstore-2025/
 │   │   ├── UsersManager.cpp
 │   │   ├── BooksManager.cpp
 │   │   └── LogsManager.cpp
-│   ├── main.cpp
-│   └── server.cpp
+│   └── main.cpp
 ├── data/
-├── frontend/
+├── gui/
 ├── tests/
 ├── docs/
-├── .github/workflows/
 ├── CMakeLists.txt
 ├── .clang-format.txt
 ├── .gitignore

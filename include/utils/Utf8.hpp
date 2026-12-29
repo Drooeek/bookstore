@@ -62,7 +62,7 @@ private:
     }
 
     static bool isAsciiVisible(uint32_t cp) {
-        return cp >= 0x21u && cp <= 0x7Eu && cp != 0x22u/*'"'*/;
+        return cp >= 0x20u && cp <= 0x7Eu && cp != 0x22u/*'"'*/;
     }
 
     static bool isHan(uint32_t cp) {
