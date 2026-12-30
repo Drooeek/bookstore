@@ -59,7 +59,8 @@ void BookCommands::execute(const BookCommand &command,
             OperationRecord operation_record{};
             strcpy(operation_record.userid, current_user.userid);
             strcpy(operation_record.operation, "buy");
-            sprintf(operation_record.detail, "isbn=%s|quantity=%lld",
+            sprintf(operation_record.detail,
+                    "isbn=%s|quantity=%lld",
                     command.isbn, command.quantity);
             logs_manager.appendOperation(operation_record);
 
@@ -85,6 +86,17 @@ void BookCommands::execute(const BookCommand &command,
             books_manager.findByISBN(current_user.selected_isbn, book);
             char old_isbn[21];
             strcpy(old_isbn, current_user.selected_isbn);
+            
+            OperationRecord operation_record{};
+            strcpy(operation_record.userid, current_user.userid);
+            strcpy(operation_record.operation, "modify");
+            operation_record.detail[0] = '\0';
+
+            char head_buf[32];
+            sprintf(head_buf, "isbn=%s->", old_isbn);
+            strcat(operation_record.detail, head_buf);
+            bool first = true;
+
             if (command.mask & BookMask::kISBN) {
                 if (strcmp(command.isbn, book.isbn) == 0) {
                     throw Error("isbn unchanged");
@@ -94,28 +106,49 @@ void BookCommands::execute(const BookCommand &command,
                     throw Error("isbn exists");
                 }
                 strcpy(book.isbn, command.isbn);
+
+                char buf[256];
+                sprintf(buf, "isbn=%s", command.isbn);
+                if (!first) strcat(operation_record.detail, "|");
+                strcat(operation_record.detail, buf);
+                first = false;
             }
             if (command.mask & BookMask::kName) {
                 strcpy(book.bookname, command.name);
+                char buf[256];
+                sprintf(buf, "name=\"%s\"", command.name);
+                if (!first) strcat(operation_record.detail, "|");
+                strcat(operation_record.detail, buf);
+                first = false;
             }
             if (command.mask & BookMask::kAuthor) {
                 strcpy(book.author, command.author);
+                char buf[256];
+                sprintf(buf, "author=\"%s\"", command.author);
+                if (!first) strcat(operation_record.detail, "|");
+                strcat(operation_record.detail, buf);
+                first = false;
             }
             if (command.mask & BookMask::kKeyword) {
                 strcpy(book.keyword, command.keyword);
+                char buf[256];
+                sprintf(buf, "keyword=\"%s\"", command.keyword);
+                if (!first) strcat(operation_record.detail, "|");
+                strcat(operation_record.detail, buf);
+                first = false;
             }
             if (command.mask & BookMask::kPrice) {
                 book.price = command.price;
+                char buf[128];
+                sprintf(buf, "price=%lld", command.price);
+                if (!first) strcat(operation_record.detail, "|");
+                strcat(operation_record.detail, buf);
+                first = false;
             }
-            books_manager.modifyBook(current_user.selected_isbn, book);
 
+            books_manager.modifyBook(current_user.selected_isbn, book);
             login_stack.renameSelected(old_isbn, book.isbn);
 
-            OperationRecord operation_record{};
-            strcpy(operation_record.userid, current_user.userid);
-            strcpy(operation_record.operation, "modify");
-            sprintf(operation_record.detail, "isbn=%s -> isbn=%s|name=%s|author=%s|keyword=\"%s\"|price=%lld",
-                    old_isbn, book.isbn, book.bookname, book.author, book.keyword, book.price);
             operation_record.is_work = true;
             logs_manager.appendOperation(operation_record);
 
@@ -136,7 +169,8 @@ void BookCommands::execute(const BookCommand &command,
             OperationRecord operation_record{};
             strcpy(operation_record.userid, current_user.userid);
             strcpy(operation_record.operation, "import");
-            sprintf(operation_record.detail, "isbn=%s|quantity=%lld",
+            sprintf(operation_record.detail,
+                    "isbn=%s|quantity=%lld",
                     current_user.selected_isbn, command.quantity);
             operation_record.is_work = true;
             logs_manager.appendOperation(operation_record);

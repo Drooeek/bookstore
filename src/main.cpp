@@ -25,16 +25,9 @@ int main() {
 
     while (std::getline(std::cin, line)) {
 
-        std::vector<std::string> plain_tokens = Utils::splitBySpace(line);
-
-        if (plain_tokens.empty()) continue;
-
-        const std::string &op = plain_tokens[0];
-        std::vector<std::string> tokens =
-            (op == "show" || op == "buy" || op == "select" ||
-             op == "modify" || op == "import")
-                ? Utils::split(line)
-                : std::move(plain_tokens);
+        std::vector<std::string> tokens = Utils::split(line);
+        if (tokens.empty()) continue;
+        const std::string &op = tokens[0];
 
         try {
             if (op == "quit" || op == "exit") break;

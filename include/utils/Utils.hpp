@@ -195,28 +195,6 @@ public:
              + static_cast<char>('0' + fraction % 10);
     }
 
-    static std::vector<std::string> splitBySpace(const std::string &line) {
-        std::vector<std::string> tokens;
-
-        std::size_t left = 0;
-        while (left < line.size()) {
-            while (left < line.size() && line[left] == ' ') {
-                ++left;
-            }
-            if (left >= line.size()) break;
-
-            std::size_t right = left;
-            while (right < line.size() && line[right] != ' ') {
-                ++right;
-            }
-
-            tokens.push_back(line.substr(left, right - left));
-            left = right;
-        }
-
-        return tokens;
-    }
-
     static std::vector<std::string> split(const std::string &line) {
         std::vector<std::string> tokens;
 
