@@ -206,13 +206,8 @@ public:
             if (left >= line.size()) break;
 
             std::size_t right = left;
-            bool quoted = false;
             while (right < line.size()) {
-                if (line[right] == '"') {
-                    quoted = !quoted;
-                } else if (line[right] == ' ' && !quoted) {
-                    break;
-                }
+                if (line[right] == ' ') break;
                 ++right;
             }
 
