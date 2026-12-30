@@ -45,5 +45,5 @@ target_link_libraries(code PRIVATE bookstore_core)
 # option(BUILD_BOOKSTORE_GUI "Build Qt GUI" ON)
 
 # if(BUILD_BOOKSTORE_GUI)
-    add_subdirectory(gui)
+#    add_subdirectory(gui)
 # endif()
