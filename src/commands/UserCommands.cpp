@@ -73,7 +73,7 @@ void UserCommands::execute(const UserCommand &command,
             OperationRecord record{};
             strcpy(record.userid, current_user.userid);
             strcpy(record.operation, "register");
-            sprintf(record.detail, "userid=%s|password=%s|username=%s",
+            sprintf(record.detail, "userid=%s password=%s username=%s",
                     command.userid, command.password, command.username);
             logs_manager.appendOperation(record);
 
@@ -104,7 +104,7 @@ void UserCommands::execute(const UserCommand &command,
             OperationRecord record{};
             strcpy(record.userid, current_user.userid);
             strcpy(record.operation, "passwd");
-            sprintf(record.detail, "userid=%s|newpassword=%s",
+            sprintf(record.detail, "userid=%s newpassword=%s",
                     command.userid, command.new_password);
             logs_manager.appendOperation(record);
 
@@ -126,7 +126,7 @@ void UserCommands::execute(const UserCommand &command,
             OperationRecord record{};
             strcpy(record.userid, current_user.userid);
             strcpy(record.operation, "useradd");
-            sprintf(record.detail, "userid=%s|password=%s|privilege=%d|username=%s",
+            sprintf(record.detail, "userid=%s password=%s privilege=%d username=%s",
                     command.userid, command.password, command.privilege, command.username);
             logs_manager.appendOperation(record);
 

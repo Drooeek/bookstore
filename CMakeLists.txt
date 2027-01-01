@@ -2,10 +2,10 @@ cmake_minimum_required(VERSION 3.10)
 project(Bookstore)
 
 # 查找 Qt6 Widgets 模块
-# find_package(Qt6 REQUIRED COMPONENTS Widgets)
-# set(CMAKE_AUTOMOC ON)
-# set(CMAKE_AUTOUIC ON)
-# set(CMAKE_AUTORCC ON)
+find_package(Qt6 REQUIRED COMPONENTS Widgets)
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTOUIC ON)
+set(CMAKE_AUTORCC ON)
 
 # 设置C++标准
 set(CMAKE_CXX_STANDARD 17)
@@ -42,8 +42,8 @@ target_compile_definitions(code PRIVATE DATA_DIR="${DATA_DIR}")
 target_link_libraries(code PRIVATE bookstore_core)
 
 # GUI 版
-# option(BUILD_BOOKSTORE_GUI "Build Qt GUI" ON)
+option(BUILD_BOOKSTORE_GUI "Build Qt GUI" ON)
 
-# if(BUILD_BOOKSTORE_GUI)
-#    add_subdirectory(gui)
-# endif()
+if(BUILD_BOOKSTORE_GUI)
+    add_subdirectory(gui)
+endif()

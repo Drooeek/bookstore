@@ -17,7 +17,6 @@ void Window::button(const QString& label, std::function<void()> action) {
     connect(b, &QPushButton::clicked, this, [action] { action(); });
 }
 
-// Every command collects parameters through the same input-dialog helper.
 void Window::command(const QString& label, QStringList args,
                      QList<Field> fields, bool rebuildAfter) {
     button(label, [this, label, args, fields, rebuildAfter]() mutable {
@@ -54,25 +53,8 @@ void Window::execute(QStringList args, bool rebuildAfter) {
     }
 }
 
-// Keep CLI output, but never expose credential-bearing log details.
 void Window::showResult(const QStringList& args, const QString& result) {
     QString displayed = result;
-    if (args.first() == "log" || args == QStringList{"report", "employee"}) {
-        displayed.clear();
-        for (const auto& line : result.split('\n')) {
-            auto match = QRegularExpression(R"(^([^:]+):\s*(\S+)(?:\s+(.*))?$)").match(line);
-            const QStringList safe{"logout", "delete", "show", "buy", "select",
-                                   "modify", "import", "log", "report"};
-            if (line.trimmed().isEmpty() || line.startsWith("---"))
-                displayed += line + "\n";
-            else if (match.hasMatch())
-                displayed += match.captured(1) + ": " + match.captured(2) + " " +
-                    (safe.contains(match.captured(2)) ? match.captured(3) :
-                     text("[details hidden]", "[详情已隐藏]")) + "\n";
-            else
-                displayed += text("[unrecognized record hidden]\n", "[未识别记录已隐藏]\n");
-        }
-    }
     output_->setPlainText(displayed.isEmpty() ? text("OK", "操作成功") : displayed);
 }
 

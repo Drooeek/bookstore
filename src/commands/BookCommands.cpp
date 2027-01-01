@@ -60,7 +60,7 @@ void BookCommands::execute(const BookCommand &command,
             strcpy(operation_record.userid, current_user.userid);
             strcpy(operation_record.operation, "buy");
             sprintf(operation_record.detail,
-                    "isbn=%s|quantity=%lld",
+                    "isbn=%s quantity=%lld",
                     command.isbn, command.quantity);
             logs_manager.appendOperation(operation_record);
 
@@ -93,7 +93,7 @@ void BookCommands::execute(const BookCommand &command,
             operation_record.detail[0] = '\0';
 
             char head_buf[32];
-            sprintf(head_buf, "isbn=%s->", old_isbn);
+            sprintf(head_buf, "isbn=%s to ", old_isbn);
             strcat(operation_record.detail, head_buf);
             bool first = true;
 
@@ -109,7 +109,7 @@ void BookCommands::execute(const BookCommand &command,
 
                 char buf[256];
                 sprintf(buf, "isbn=%s", command.isbn);
-                if (!first) strcat(operation_record.detail, "|");
+                if (!first) strcat(operation_record.detail, " ");
                 strcat(operation_record.detail, buf);
                 first = false;
             }
@@ -117,7 +117,7 @@ void BookCommands::execute(const BookCommand &command,
                 strcpy(book.bookname, command.name);
                 char buf[256];
                 sprintf(buf, "name=\"%s\"", command.name);
-                if (!first) strcat(operation_record.detail, "|");
+                if (!first) strcat(operation_record.detail, " ");
                 strcat(operation_record.detail, buf);
                 first = false;
             }
@@ -125,7 +125,7 @@ void BookCommands::execute(const BookCommand &command,
                 strcpy(book.author, command.author);
                 char buf[256];
                 sprintf(buf, "author=\"%s\"", command.author);
-                if (!first) strcat(operation_record.detail, "|");
+                if (!first) strcat(operation_record.detail, " ");
                 strcat(operation_record.detail, buf);
                 first = false;
             }
@@ -133,7 +133,7 @@ void BookCommands::execute(const BookCommand &command,
                 strcpy(book.keyword, command.keyword);
                 char buf[256];
                 sprintf(buf, "keyword=\"%s\"", command.keyword);
-                if (!first) strcat(operation_record.detail, "|");
+                if (!first) strcat(operation_record.detail, " ");
                 strcat(operation_record.detail, buf);
                 first = false;
             }
@@ -141,7 +141,7 @@ void BookCommands::execute(const BookCommand &command,
                 book.price = command.price;
                 char buf[128];
                 sprintf(buf, "price=%lld", command.price);
-                if (!first) strcat(operation_record.detail, "|");
+                if (!first) strcat(operation_record.detail, " ");
                 strcat(operation_record.detail, buf);
                 first = false;
             }
@@ -170,7 +170,7 @@ void BookCommands::execute(const BookCommand &command,
             strcpy(operation_record.userid, current_user.userid);
             strcpy(operation_record.operation, "import");
             sprintf(operation_record.detail,
-                    "isbn=%s|quantity=%lld",
+                    "isbn=%s quantity=%lld",
                     current_user.selected_isbn, command.quantity);
             operation_record.is_work = true;
             logs_manager.appendOperation(operation_record);
