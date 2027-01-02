@@ -1,187 +1,749 @@
-# 书店管理系统
+# Bookstore — 书店管理系统
 
-SJTU ACM 班 2026 级程序设计课程大作业
+<p align="center">
+  <strong>基于 C++17 的模块化书店管理系统</strong>
+  <br>
+  <sub>SJTU ACM 班 2026 级程序设计课程大作业</sub>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/C%2B%2B-17-blue?logo=cplusplus" alt="C++17">
+  <img src="https://img.shields.io/badge/Qt-6-41CD52?logo=qt" alt="Qt6">
+  <img src="https://img.shields.io/badge/CMake-3.10%2B-064F8C?logo=cmake" alt="CMake">
+  <img src="https://img.shields.io/badge/Platform-Cross--platform-lightgrey" alt="Cross-platform">
+</p>
+
+---
 
 ## 目录
 
-- [书店管理系统](#书店管理系统)
-  - [目录](#目录)
-  - [简介](#简介)
-    - [关于本仓库](#关于本仓库)
-  - [作业说明](#作业说明)
-    - [评测方式](#评测方式)
-    - [分数组成](#分数组成)
-    - [时间表](#时间表)
-  - [项目说明](#项目说明)
-    - [开发要求](#开发要求)
-      - [需求分析文档](#需求分析文档)
-      - [总体设计文档](#总体设计文档)
-      - [Git 版本管理](#git-版本管理)
-      - [代码风格](#代码风格)
-    - [Bonus](#bonus)
-    - [扣分](#扣分)
+* [1. 项目简介](#1-项目简介)
+* [2. 功能特性](#2-功能特性)
+* [3. 用户权限体系](#3-用户权限体系)
+* [4. 系统架构](#4-系统架构)
+* [5. 项目结构](#5-项目结构)
+* [6. 技术实现](#6-技术实现)
+* [7. 环境要求](#7-环境要求)
+* [8. 编译与运行](#8-编译与运行)
+* [9. 数据存储](#9-数据存储)
+* [10. 命令行使用](#10-命令行使用)
+* [11. 图形界面使用](#11-图形界面使用)
+* [12. 项目文档](#12-项目文档)
+* [13. 开发与维护](#13-开发与维护)
 
-## 简介
+---
 
-实现一个用 C++ 语言编写的书店管理系统，用于向店家和顾客提供图书检索与购买相关服务。
+## 1. 项目简介
 
-本项目目标如下：
+Bookstore 是一个使用 C++17 开发的书店管理系统，面向顾客、销售人员和店长，提供图书检索、图书购买、库存管理、账户管理及经营数据查询等功能。
 
-- 培养学生工程开发的能力（全套的开发过程与程序的封装等）；
-- 培养学生编写文档的能力（需求文档/设计文档的编写）；
-- 培养学生的代码管理能力（git 的使用），拥有良好的代码规范意识；
-- 提升学生的编程学习与实践能力（块状链表的学习实现）；
-- 培养学生对编写软件的兴趣（见 [bonus](#bonus)）。
+项目采用模块化设计，将系统划分为数据解析、命令处理、业务管理和用户交互等部分。
 
-### 关于本仓库
+系统提供两种交互方式：
 
-关于本仓库有任何问题欢迎联系助教，也可以直接 pull request；本仓库内容将维护至本作业结束，请保持关注题面更改，助教也会及时发布相关通知。
+* **CLI（Command Line Interface）：** 通过命令行输入指令完成业务操作。
+* **GUI（Graphical User Interface）：** 基于 Qt 6 Widgets 构建桌面图形界面，通过按钮和输入对话框完成业务操作。
 
-## 作业说明
-### 评测方式
+两种交互方式共享同一套核心后端逻辑和数据存储，不重复实现业务功能。
 
-公开的评测数据会和标准要求文档同步下发。
+### 项目目标
 
-注意，每个 testcase 为最小评测数据单元；在测试同一 testcase 的多个输入（.in）过程中，对于每个输入，都会运行学生程序，完成后关闭程序，再以下一个输入运行学生程序，但过程中不会清除学生程序运行生成的数据文件。而每个 testcase 测试结束后会清除所有学生程序生成的文件，再运行下一个 testcase。
+* 实践 C++ 面向对象程序设计。
+* 掌握模块化软件工程开发方法。
+* 实现块状链表等基础数据结构。
+* 理解文件持久化与数据管理。
+* 实现用户权限控制和嵌套登录。
+* 使用 CMake 管理多目标 C++ 工程。
+* 通过 Qt 学习图形化应用开发与前后端分离。
 
-Online Judge（以下简称 OJ）提交方式为提交 git repo 链接，提交内容应为形如 `https://github.com/username/repo` 的链接。编译评测方式详见 OJ 首页说明。OJ 使用沙盒评测文件读写。编译生成的可执行文件名应为 `code`，否则 OJ 无法运行。
-    
-由于网络原因可能会导致评测机 clone 仓库失败。
+## 2. 功能特性
 
-<!-- 仓库内容过大（如将解压后的数据文件或 build 内容一并放入仓库）导致的问题后果自负。（Tip：可以使用 Github 仓库加速通道链接提交作业，例如 Chrome 插件 [GitHub 加速](https://chrome.google.com/webstore/detail/github%E5%8A%A0%E9%80%9F/mfnkflidjnladnkldfonnaicljppahpg)）-->
+### 2.1 账户管理
 
-本地评测可用脚本评测，评测脚本已包含于数据包中，在含有 `./code` 的目录下运行脚本即可。例如你的 `code` 在 `./cmake-build-debug`，数据在 `./data`，则运行 `cd cmake-build-debug; ../data/judge` 即可。如运行评测脚本出现问题，请联系助教。
+* 用户注册。
+* 用户登录与注销。
+* 嵌套登录（Login Stack）。
+* 用户密码修改。
+* 创建新账户。
+* 重置账户密码。
+* 删除账户。
+* 基于权限等级的访问控制。
 
-评测数据量（帐户和图书数量）不会超过 $1\times10^5$ 数量级。
+### 2.2 图书管理
 
-### 分数组成
+* 查看全部图书。
+* 按 ISBN 检索图书。
+* 按书名检索图书。
+* 按作者检索图书。
+* 按关键词检索图书。
+* 购买图书。
+* 选择或创建图书记录。
+* 修改 ISBN、书名、作者、关键词及价格。
+* 图书进货与库存更新。
+
+### 2.3 财务管理
+
+* 查看全部历史交易的收入与支出。
+* 查看最近 N 笔交易的财务汇总。
+* 生成财务报告。
+* 记录图书销售与进货交易。
 
-本作业满分为 100%，最终将以本作业占本课程成绩总分分数折算入课程成绩。
+### 2.4 日志管理
 
-| 得分项      |     分值 | 说明                              |
-| ----------- | -------: | --------------------------------- |
-| 正确性      |      60% | 通过所有公开数据点                |
-| 鲁棒性      |      10% | 通过所有非公开数据点              |
-| 文档编写    |      10% | 助教评分                          |
-| Code Review |      20% | Git 仓库管理、代码规范等          |
-| Bonus       | 最高 10% | 具体各项得分见 [bonus](#bonus)    |
-| 总计        |     110% | 未通过正确性测试者 bonus 不能得分 |
+* 记录账户及系统操作。
+* 记录图书交易。
+* 查询完整操作日志。
+* 生成员工工作情况报告。
+* 按员工组织操作记录。
 
-### 时间表
+### 2.5 图形界面
 
-助教将在固定时间节点检查学生的完成进度。如遇困难请**提前**联系助教。
+GUI 基于 Qt 6 Widgets 实现，提供：
 
-- **Week 0** 
-  - 周四（12.3）：发布项目和 [业务要求文档](业务要求.md)，开始完成**需求分析文档**；
-  - 周二（12.8）：检查**需求分析文档**；
-  - 周三（12.9）：发布[标准要求文档](标准要求.md)，开始完成**总体设计文档**；
-- **Week 1**
-  - 周二（12.15）：**中期检查**，检查总体设计文档编写情况以及主体部分构思；
-- **Week 2**
-  - 周六（12.19 19:00 前）：**通过**前置作业评测；
-- **Week 4**
-  - 周四（12.31 19:00 前）：**通过**测试点评测；
-    - 非公开测试点和 Bonus 部分截止日期同主体逻辑，超时完成的部分不计分；
-  - 周六（1.2）：Code Review；
+* 英文和简体中文切换。
+* 根据当前用户权限显示操作。
+* 登录、注册和注销。
+* 通用参数输入对话框。
+* 密码输入隐藏。
+* 删除账户二次确认。
+* 后端结果展示。
+* 异常提示。
+* 与 CLI 共享后端业务逻辑。
 
-**友情提醒：临近期末，请尽早开工。**
+## 3. 用户权限体系
 
-## 项目说明
+系统采用四级权限体系。
 
-### 开发要求
+| 用户类型  | 权限等级 | 功能范围                |
+| ----- | ---: | ------------------- |
+| 游客    |    0 | 登录、注册               |
+| 顾客    |    1 | 查询图书、购买图书、修改密码      |
+| 员工    |    3 | 顾客功能、创建账户、图书管理、进货   |
+| 超级管理员 |    7 | 全部功能、账户管理、财务报告、日志查询 |
 
-每位学生均需完成一份需求分析文档、总体设计文档。文档 **请使用 Markdown** 书写。
+权限等级越高，可使用的功能越多。
 
-#### 需求分析文档
+### 3.1 嵌套登录
 
-根据给出的要求文档，你需要用图或文字描述**书店系统**各个子系统的业务流程和数据流图。文档具体要求如下：
+系统使用登录栈管理用户会话。
 
-- 业务流图
+允许多个账户同时处于登录状态，也允许同一个账户重复登录。
 
-  - 请绘制书店系统的业务流图；
+例如：
 
-- 数据流图
+```text
+su root sjtu
+su alice 123456
+```
 
-  - 请绘制书店系统的数据流图；
+此时登录栈为：
 
-- 数据词典
+```text
+root
+alice
+```
 
-  - 请描述书店系统涉及的数据项及其含义；
+当前操作用户为栈顶的 `alice`。
 
-- 功能说明
+执行：
 
-  - 请描述书店系统各个模块的功能，包括模块名称、功能描述、输入输出参数。例如：
+```text
+logout
+```
 
-    - 1.	功能1：名字、输入、输出、所做的处理
+之后，`alice` 退出登录，当前用户恢复为 `root`。
 
-    - 2.  功能2
+每个登录会话独立保存其选中的图书信息。
 
-    - 3.  ... 
+## 4. 系统架构
 
-- 用户交互设计
+项目采用分层、模块化设计。
 
-  - 请设计所有的命令格式和对应的输出；
+```text
+                 User Interface
+                       |
+              +--------+--------+
+              |                 |
+             CLI               GUI
+              |                 |
+              |            Backend Adapter
+              |                 |
+              +--------+--------+
+                       |
+                 bookstore_core
+                       |
+          +------------+------------+
+          |            |            |
+        Parser       Commands     Manager
+          |            |            |
+          +------------+------------+
+                       |
+                 Data Persistence
+                       |
+                  Local Files
+```
+
+### 4.1 用户交互层
+
+负责接收用户输入、组织命令参数和展示执行结果。
+
+* CLI：负责终端输入输出。
+* GUI：负责 Qt 控件、输入对话框、权限相关界面及结果展示。
+
+### 4.2 GUI Backend Adapter
+
+GUI 通过 `Backend` 类连接核心后端。
+
+主要职责：
+
+* 将 Qt 输入转换为后端命令参数。
+* 调用原有 Parser 和 Commands。
+* 访问用户、图书及日志管理器。
+* 捕获后端输出并转换为 Qt 字符串。
+* 维护 GUI 所需的登录栈和当前选书状态。
+
+GUI 不直接实现账户、图书和日志的业务规则。
+
+### 4.3 Parser 层
+
+负责解析用户输入的命令，将字符串参数转换成对应的命令结构。
+
+主要模块：
+
+* `UserParser`
+* `BookParser`
+* `LogParser`
+
+### 4.4 Commands 层
+
+负责根据命令类型组织业务操作，并调用相应的 Manager。
+
+主要模块：
+
+* `UserCommands`
+* `BookCommands`
+* `LogCommands`
+
+### 4.5 Manager 层
+
+负责系统核心业务及数据管理。
+
+主要模块：
+
+* `UsersManager`
+* `BooksManager`
+* `LogsManager`
+
+### 4.6 数据存储层
+
+负责账户、图书和日志等信息的持久化。
+
+系统使用本地文件保存数据，而不是将全部业务数据长期保存在内存中。
+
+## 5. 项目结构
+
+```text
+bookstore/
+├── include/
+│   ├── parser/
+│   │   ├── UserParser.hpp
+│   │   ├── BookParser.hpp
+│   │   └── LogParser.hpp
+│   │
+│   ├── commands/
+│   │   ├── UserCommands.hpp
+│   │   ├── BookCommands.hpp
+│   │   └── LogCommands.hpp
+│   │
+│   ├── manager/
+│   │   ├── UsersManager.hpp
+│   │   ├── BooksManager.hpp
+│   │   └── LogsManager.hpp
+│   │
+│   ├── utils/
+│   │   ├── DataPath.hpp
+│   │   ├── Error.hpp
+│   │   ├── UnrolledMap.hpp
+│   │   ├── RecordArray.hpp
+│   │   ├── Utf8.hpp
+│   │   └── Utils.hpp
+│   │
+│   ├── Key.hpp
+│   └── Model.hpp
+│
+├── src/
+│   ├── parser/
+│   ├── commands/
+│   ├── manager/
+│   └── main.cpp
+│
+├── gui/
+│   ├── include/
+│   │   ├── Backend.hpp
+│   │   └── Window.hpp
+│   │
+│   ├── src/
+│   │   ├── Backend.cpp
+│   │   ├── Window.cpp
+│   │   └── main.cpp
+│   │
+│   └── CMakeLists.txt
+│
+├── data/
+├── docs/
+├── CMakeLists.txt
+├── .clang-format
+├── .gitignore
+├── clean.sh
+├── run_tests
+├── 业务要求.md
+├── 标准要求.md
+├── Bonus.md
+└── README.md
+```
 
-#### 总体设计文档
+### 主要目录说明
 
-你的总体设计文档应当包括如下部分：
+| 路径                  | 职责           |
+| ------------------- | ------------ |
+| `include/parser/`   | 命令解析器声明      |
+| `include/commands/` | 命令执行模块声明     |
+| `include/manager/`  | 核心业务管理模块声明   |
+| `include/utils/`    | 数据结构、异常及通用工具 |
+| `src/parser/`       | 命令解析实现       |
+| `src/commands/`     | 命令执行实现       |
+| `src/manager/`      | 业务管理实现       |
+| `gui/include/`      | GUI 头文件      |
+| `gui/src/`          | GUI 实现       |
+| `data/`             | 本地数据文件       |
+| `docs/`             | 项目文档         |
 
-- 项目名称 / 文档作者
+## 6. 技术实现
 
-- 程序功能概述
+### 6.1 开发技术
 
-- 主体逻辑说明
+| 技术           | 用途        |
+| ------------ | --------- |
+| C++17        | 项目主体开发语言  |
+| Qt 6 Widgets | 桌面图形界面    |
+| CMake        | 项目构建与目标管理 |
+| STL          | 基础容器及通用工具 |
+| 文件 I/O       | 数据持久化     |
+| Git          | 版本管理      |
 
-- 代码文件结构，即 `main` 函数与各个类的关系
+### 6.2 核心数据结构
 
-- 功能设计
+项目实现并使用了自定义数据结构，包括：
 
-  - 请概述各模块的功能和功能结构图；
+* `UnrolledMap`：块状链表相关数据结构，用于图书及索引管理。
+* `RecordArray`：记录数组相关数据结构，用于日志记录管理。
 
-- 数据库设计
+这些结构服务于核心业务模块，避免将全部主体数据简单地存放在普通内存容器中。
 
-  - 请指出你需要存储的数据以及存储方式；
+### 6.3 异常处理
 
-- 类、结构体设计
+项目通过统一的 `Error` 异常类型处理业务错误。
 
-- 其他补充说明
+Parser、Commands 和 Manager 在发生非法操作时可以抛出异常，由上层交互模块负责捕获并向用户反馈。
 
-如果最后提交代码不符合总体设计文档则会酌情扣分。合理的文档修订是允许的，但请写明修订记录。
+### 6.4 GUI 与后端解耦
 
-#### Git 版本管理
+GUI 的入口为：
 
-你需要了解版本库、工作区、暂存区等 git 基础概念，并掌握 git 的常用指令。
+```text
+gui/src/main.cpp
+```
 
-你需要合理使用 commit 功能维护代码版本。具体来说：
+窗口逻辑由：
 
-- Commit 频率不可以太低（**要求整个项目 commit 次数 > 5**）；
-  - 频繁的 commit 有助于细致地保存代码变更的历史。
-- Commit message 内容可以清晰简要但不能缺失、不能是无意义内容。
-  - 对于比较大的 commit，鼓励用多行的 commit message 具体描述干了什么；
-  - 合理的 message 示例：
-    - docs: clarify design reasoning and details
-    - feat: partial implementation of unrolled linked list
-  - 不合理的 message 示例：
-    - update
-    - Add files via upload
-    - Update README.md
-    - bugfix *（具体修了什么？）*
-    - 20261212 *（git 会自动存储 commit 时间，不用在 commit message 里说明。）*
+```text
+gui/src/Window.cpp
+```
 
-你的 git 仓库需要整体文件结构清晰，了解并自主设置 `.gitignore` 等文件，保证编译产物（`./code`、`cmake-build-debug` 等）和下发的测试数据点不进入 git 仓库。Git repository 总大小（包括 `.git` 文件夹在内的 worktree）不得超过 5 MiB。
+实现。
 
-**违反者会在 code review 中被扣分。**
+后端适配由：
 
-#### 代码风格
+```text
+gui/src/Backend.cpp
+```
 
-选择合适的代码风格，严格遵守选定风格的代码规范。
+实现。
 
-### Bonus
+GUI 调用后端时，不需要直接重新实现图书库存、账户权限或日志处理规则。
 
-见 [bonus 文档](bonus.md)。
+这种设计使得 CLI 和 GUI 可以复用同一套核心逻辑。
 
-### 扣分
+## 7. 环境要求
 
-请保证自己项目结构的可读性，可以包括优化项目结构、适当的文件树指南等，晦涩难懂的项目可能会加大助教的工作量，也可能会影响你的成绩。
+### 7.1 必需软件
 
-**如有出现任何抄袭现象按 0 分计。**
+| 软件      | 要求          |
+| ------- | ----------- |
+| C++ 编译器 | 支持 C++17    |
+| CMake   | 3.10 或更高版本  |
+| Qt      | Qt 6        |
+| Qt 模块   | Qt6 Widgets |
+| Git     | 用于克隆仓库      |
+
+推荐使用：
+
+* GCC
+* Clang
+* MinGW
+* MSVC
+
+### 7.2 Linux 安装依赖
+
+Ubuntu / Debian：
+
+```bash
+sudo apt update
+
+sudo apt install -y \
+    build-essential \
+    cmake \
+    git \
+    qt6-base-dev \
+    fonts-noto-cjk
+```
+
+### 7.3 Windows
+
+推荐安装：
+
+1. Git
+2. CMake
+3. Qt 6
+4. MinGW-w64 或 MSVC
+
+注意 Qt Kit 与 C++ 编译器必须保持兼容。
+
+### 7.4 macOS
+
+可以使用 Homebrew：
+
+```bash
+brew install cmake qt
+```
+
+如有需要，可通过 `CMAKE_PREFIX_PATH` 指定 Qt 安装目录。
+
+## 8. 编译与运行
+
+### 8.1 获取源码
+
+```bash
+git clone https://github.com/Drooeek/bookstore.git
+
+cd bookstore
+```
+
+### 8.2 创建构建目录
+
+```bash
+cmake -S . -B build
+```
+
+### 8.3 编译项目
+
+```bash
+cmake --build build -j
+```
+
+默认构建：
+
+* `code`：命令行版本。
+* `bookstore_gui`：Qt 图形界面版本。
+
+### 8.4 运行 CLI
+
+Linux：
+
+```bash
+./build/code
+```
+
+Windows：
+
+```powershell
+.\build\code.exe
+```
+
+### 8.5 运行 GUI
+
+Linux：
+
+```bash
+./build/gui/bookstore_gui
+```
+
+Windows：
+
+```powershell
+.\build\gui\bookstore_gui.exe
+```
+
+具体可执行文件路径可能随构建生成器和配置不同而变化。
+
+### 8.6 单独构建 GUI
+
+```bash
+cmake --build build --target bookstore_gui -j
+```
+
+### 8.7 关闭 GUI 构建选项
+
+```bash
+cmake -S . -B build \
+    -DBUILD_BOOKSTORE_GUI=OFF
+```
+
+然后：
+
+```bash
+cmake --build build -j
+```
+
+注意：当前根目录 CMakeLists 在选项判断之前查找 Qt6 Widgets，因此关闭 GUI 目标并不意味着当前配置完全不需要安装 Qt6。
+
+### 8.8 Qt Creator
+
+也可以直接使用 Qt Creator：
+
+1. 打开 Qt Creator。
+2. 选择 Open Project。
+3. 打开项目根目录的 `CMakeLists.txt`。
+4. 选择与 Qt6 匹配的编译套件。
+5. 等待 CMake 配置完成。
+6. 选择 `bookstore_gui` 或 `code` 作为运行目标。
+7. 编译并运行。
+
+## 9. 数据存储
+
+系统使用本地文件实现数据持久化。
+
+根目录 CMake 配置：
+
+```cmake
+set(DATA_DIR "${CMAKE_CURRENT_SOURCE_DIR}/data")
+file(MAKE_DIRECTORY "${DATA_DIR}")
+```
+
+核心后端通过编译定义获得数据目录：
+
+```cmake
+target_compile_definitions(
+    bookstore_core
+    PUBLIC DATA_DIR="${DATA_DIR}"
+)
+```
+
+### 数据管理原则
+
+* 账户数据持久化保存。
+* 图书数据持久化保存。
+* 日志及交易记录持久化保存。
+* CLI 和 GUI 共享同一套核心数据。
+* 程序正常退出不会自动清除数据。
+
+### 数据备份
+
+建议在程序关闭后备份整个 `data/` 目录：
+
+```bash
+cp -r data data_backup
+```
+
+恢复时，应先关闭程序，再将备份数据恢复到对应目录。
+
+不要在程序运行期间手动修改数据文件。
+
+## 10. 命令行使用
+
+CLI 通过终端输入命令。
+
+### 10.1 账户命令
+
+```text
+su [UserID] [Password]
+logout
+register [UserID] [Password] [Username]
+passwd [UserID] [CurrentPassword] [NewPassword]
+useradd [UserID] [Password] [Privilege] [Username]
+delete [UserID]
+```
+
+### 10.2 图书命令
+
+```text
+show
+
+show -ISBN=[ISBN]
+show -name="[BookName]"
+show -author="[Author]"
+show -keyword="[Keyword]"
+
+buy [ISBN] [Quantity]
+
+select [ISBN]
+
+modify -ISBN=[ISBN]
+modify -name="[BookName]"
+modify -author="[Author]"
+modify -keyword="[Keyword]"
+modify -price=[Price]
+
+import [Quantity] [TotalCost]
+```
+
+`show` 支持一个筛选条件；`modify` 支持一个或多个不同的修改字段。
+
+### 10.3 财务与日志命令
+
+```text
+show finance
+show finance [Count]
+
+report finance
+report employee
+
+log
+```
+
+### 10.4 退出
+
+```text
+quit
+```
+
+或者：
+
+```text
+exit
+```
+
+具体命令格式、参数限制及权限要求以 `标准要求.md` 为准。
+
+## 11. 图形界面使用
+
+GUI 使用 Qt 6 Widgets 实现。
+
+### 11.1 启动界面
+
+启动程序后进入主窗口。
+
+用户可以切换界面语言，并通过 Sign in 和 Register 进行登录与注册。
+
+### 11.2 登录与注册
+
+点击对应按钮后，系统通过输入对话框收集参数。
+
+密码输入使用隐藏模式。
+
+登录成功后，根据当前用户权限重建操作界面。
+
+### 11.3 图书操作
+
+顾客及以上权限可以查询和购买图书。
+
+员工及以上权限可以选择图书、修改图书信息和进货。
+
+### 11.4 管理员功能
+
+超级管理员可以进行账户管理、财务查询和日志查询。
+
+### 11.5 输出与错误提示
+
+正常执行结果显示在右侧输出区域。
+
+业务错误通过提示框反馈。
+
+GUI 直接展示后端返回的文本，不在前端额外设置日志白名单。
+
+### 11.6 前后端关系
+
+GUI 不直接修改数据文件，而是通过 `Backend` 适配层调用核心业务模块。
+
+因此，GUI 与 CLI 共享账户、图书和日志数据。
+
+## 12. 项目文档
+
+项目文档集中存放于 `docs/` 目录。
+
+建议重点阅读：
+
+| 文档               | 内容             |
+| ---------------- | -------------- |
+| `README.md`      | 项目整体介绍与快速开始    |
+| `业务要求.md`        | 业务需求与功能范围      |
+| `标准要求.md`        | 命令格式、权限及具体业务规则 |
+| `Bonus.md`       | 扩展功能要求         |
+| `docs/系统安装手册.md` | 软件安装、编译与运行     |
+| `docs/用户手册.md`   | GUI 功能与操作说明    |
+
+如果希望了解项目设计细节，建议先阅读业务要求和标准要求，再阅读各模块源码。
+
+## 13. 开发与维护
+
+### 13.1 代码风格
+
+项目使用 `.clang-format` 统一 C++ 代码格式。
+
+修改代码后建议运行：
+
+```bash
+clang-format -i \
+    src/**/*.cpp \
+    include/**/*.hpp \
+    gui/src/*.cpp \
+    gui/include/*.hpp
+```
+
+具体格式化范围可以根据实际修改文件调整。
+
+### 13.2 Git 工作流
+
+建议使用清晰的提交信息：
+
+```text
+feat: add book search support
+fix: handle invalid login arguments
+refactor: simplify backend adapter
+docs: improve user manual
+style: format GUI source files
+```
+
+避免使用 `update`、`bugfix` 等缺乏具体信息的提交说明。
+
+### 13.3 测试
+
+项目提供 `run_tests` 脚本。
+
+在完成 CLI 编译后，可以根据测试脚本的使用要求运行：
+
+```bash
+./run_tests
+```
+
+如果测试脚本需要外部测试数据，请按照课程提供的数据包配置测试环境。
+
+测试前建议备份重要数据。
+
+### 13.4 清理构建文件
+
+项目提供 `clean.sh` 用于清理相关构建产物。
+
+执行前请先检查脚本内容，确认不会误删需要保留的数据。
+
+---
+
+## 项目声明
+
+本项目为 SJTU ACM 班 2026 级程序设计课程大作业。
+
+项目实现过程中注重模块化设计、数据结构实践、代码规范及软件工程开发流程。
+
+欢迎通过 GitHub Issues 或 Pull Requests 交流项目问题和改进建议。
+
+**Repository:** https://github.com/Drooeek/bookstore
