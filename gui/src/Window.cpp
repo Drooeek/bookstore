@@ -3,7 +3,7 @@
 namespace bookstore_gui {
 
 Window::Window() {
-    resize(850, 600);
+    resize(1000, 600);
     rebuild();
 }
 
@@ -63,6 +63,63 @@ void Window::rebuild() {
     auto* page = new QWidget;
     setCentralWidget(page);
     setWindowTitle(text("Bookstore", "书店"));
+    page->setStyleSheet(R"(
+        QWidget {
+            background-color: #f7f8fa;
+            color: #263445;
+            font-family: "Noto Sans CJK SC";
+            font-size: 10pt;
+        }
+
+        QLabel {
+            color: #263445;
+            background: transparent;
+        }
+
+        QPushButton {
+            background-color: #245c53;
+            color: #ffffff;
+            border: 1px solid #245c53;
+            border-radius: 7px;
+            padding: 9px 18px;
+            min-width: 130px;
+        }
+
+        QPushButton:hover {
+            background-color: #32786c;
+            border-color: #32786c;
+        }
+
+        QPushButton:pressed {
+            background-color: #193f39;
+            border-color: #193f39;
+        }
+
+        QComboBox {
+            background-color: #ffffff;
+            border: 1px solid #d5dedb;
+            border-radius: 5px;
+            padding: 5px 10px;
+            min-width: 100px;
+        }
+
+        QComboBox:hover {
+            border-color: #398578;
+        }
+
+        QScrollArea {
+            border: none;
+            background: transparent;
+        }
+
+        QPlainTextEdit {
+            background-color: #ffffff;
+            border: 1px solid #e0e5e8;
+            border-radius: 7px;
+            padding: 8px;
+            selection-background-color: #398578;
+        }
+    )");
     auto* outer = new QHBoxLayout(page);
     auto* panel = new QWidget;
     layout_ = new QVBoxLayout(panel);
@@ -88,11 +145,24 @@ void Window::rebuild() {
     const Field password{text("Password", "密码"), true};
     const Field isbn{"ISBN"};
     const Field quantity{text("Quantity", "数量")};
-    layout_->addWidget(new QLabel(level ? backend_.user() : text("Welcome", "欢迎")));
+
+    auto* welcome = new QLabel(level ? ('\n' + backend_.user() + '\n') : text("\nWelcome to Bookstore\n", "\n欢迎来到书店\n"));
+    QFont welcomeFont = welcome->font();
+    welcomeFont.setPointSize(36);
+    welcomeFont.setBold(true);
+    welcome->setFont(welcomeFont);
+    welcome->setAlignment(Qt::AlignCenter);
+
+    layout_->addWidget(welcome);
     command(text("Sign in", "登录"), {"su"}, {id, password}, true);
     command(text("Register", "注册"), {"register"},
             {id, password, {text("Name", "用户名")}});
 
+    if (level == 0) {
+        output_->hide();
+    } else {
+        output_->show();
+    }
     if (level >= 1) {
         command(text("Logout", "退出"), {"logout"}, {}, true);
         command(text("Change password", "修改密码"), {"passwd"},
